@@ -401,9 +401,18 @@ class Stage:
         hb = vis_box((cid, a, e), *hp, tleft)
         tb = vis_box((self.face[tgt][0], self.face[tgt][1], self.face[tgt][1]), *tp, self.flip[tgt])
         gap = (hb[0] - tb[2]) if tleft else (tb[0] - hb[2])
-        if gap > 40:   # подходит к цели
-            x, b, _ = hp
-            to = [x - (gap - 10) if tleft else x + (gap - 10), b, self.pos[who][2]]
+        # подходит к цели и встаёт с ней в один ряд (тот же низ и рост) — иначе кулак бьёт в пустоту
+        same_row = abs(hp[1] - tp[1]) < 60 and abs(hp[2] - tp[2]) < 0.35 * tp[2]
+        if gap > 40 or not same_row:
+            x, b, hv = hp
+            if not same_row:
+                # рост и низ — как у цели; встаёт вплотную с той стороны, где стоял
+                b, hv = tp[1], tp[2]
+                hb = vis_box((cid, a, e), tp[0], b, hv, tleft)
+                gap_x = (hb[2] - hb[0]) / 2 + (tb[2] - tb[0]) / 2 + 10
+                to = [tp[0] + gap_x if tleft else tp[0] - gap_x, b, hv]
+            else:
+                to = [x - (gap - 10) if tleft else x + (gap - 10), b, self.pos[who][2]]
             self.emit(dur=0.55, moves={who: (to, 0, 0.5, 0, "smooth")}, extra=extra, label=label + " (подход)")
             extra = {}
         extra = dict(extra, touch=True, sfx=[["hit", fist]])
