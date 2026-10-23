@@ -1,0 +1,249 @@
+# Кто в кадре и в каком образе. Одна роль ролика = один look.
+looks:
+  mell_heavy_black: "Мелл (полный), тёмная короткая стрижка, чёрная футболка"
+  mell_heavy_grunge_tee: "Мелл (полный), чёрная футболка с большим белым рваным принтом"
+  mell_heavy_olive: "Мелл (полный), тёмная стрижка, футболка цвета хаки"
+  mell_heavy_grey_print: "Мелл (полный), серо-коричневая футболка с принтом"
+  mell_grey_raglan: "Мелл, чёлка, серая футболка с тёмными рукавами"
+  mell_blue_tee: "Мелл (полный), голубая/синяя футболка"
+  mell_blue_tee_cap: "Мелл, синяя футболка, чёрная кепка назад"
+  mell_adidas_hoodie: "Мелл (полный), чёрная зипка Adidas"
+  mell_black_seams: "Мелл (полный), чёрная спортивная кофта с белыми швами"
+  mell_beige_jacket: "Мелл (полный), бежевая куртка поверх чёрной футболки"
+  mell_maroon_cap_beige: "Мелл, бордовая кепка назад, бежевая куртка"
+  mell_maroon_sweater: "Мелл (полный), бордовая кофта"
+  mell_siksilk: "Мелл (полный), чёрная олимпийка с золотыми полосами"
+  mell_bw_track_jacket: "Мелл с волосами, чёрная олимпийка с белыми вставками"
+  mell_bald_track_jacket: "Мелл лысый, чёрная олимпийка с белыми вставками (хромакей)"
+  mell_balmain: "Мелл (полный), лохматый, чёрная футболка Balmain"
+  mell_dark_tee: "Мелл, тёмные волосы, тёмно-синяя/чёрная футболка без рисунка"
+  mell_navy_logo_tee: "Мелл, тёмно-синяя футболка с круглым логотипом"
+  mell_red_cap: "Мелл в красной кепке козырьком назад, чёрный верх"
+  mell_navy_cap: "Мелл в синей кепке назад, чёрная футболка"
+  mell_teal_cap: "Мелл в бирюзовой кепке назад, серая футболка"
+  mell_grey_cap: "Мелл в серой кепке назад, тёмная футболка"
+  mell_grey_cap_jacket: "Мелл в светлой кепке, чёрная куртка"
+  mell_white_cap_black_tee: "Мелл в белой кепке назад, чёрная футболка"
+  mell_tan_cap_black_tee: "Мелл в бежевой кепке назад, чёрная футболка с цветным принтом"
+  mell_white_cap_brown_jacket: "Мелл в белой кепке, коричневая узорчатая куртка"
+  mell_yellow_cap_white: "Мелл в жёлтой кепке, белая толстовка"
+  mell_yellow_cap_bear: "Мелл в жёлтой шапке, чёрное худи с мишками"
+  mell_bear_hoodie: "Мелл, чёрное худи с мишками"
+  mell_navy_hoodie: "молодой Мелл, тёмно-синее худи с белыми шнурками"
+  mell_chain_black: "Мелл, короткая стрижка, чёрный верх и серебряная цепь"
+  mell_logo_tee: "молодой Мелл, лохматый, тёмно-серая футболка с жёлтым значком"
+  mell_chain_black_tee_full: "Мелл, чёрная футболка с цепью, в полный рост/танцует"
+  mell_moschino: "Мелл, чёрный свитшот Love Moschino"
+  mell_triangle_tee: "Мелл, чёрная футболка с треугольником, кальян"
+  mell_green_vest: "Мелл, зелёный клетчатый жилет, медальон"
+  mell_suit: "Мелл в чёрном костюме, в полный рост"
+  mell_blue_pattern_jacket: "Мелл, синяя узорчатая кофта, тычет пальцем"
+  mell_gucci_track: "Мелл, олимпийка Gucci с узором"
+  mell_gucci_green: "Мелл, зелёная олимпийка Gucci, золотая цепь"
+  mell_hugo_dance: "Мелл в чёрной футболке HUGO, танцует"
+  mell_black_dance: "Мелл, чёрная футболка и брюки, танцует в полный рост"
+  mell_tiedye_dance: "парень в синей футболке-тайдай и шортах, танцует"
+  hammam_dancer: "маленький танцор с большой приклеенной головой (хаммам)"
+  hammam_trio: "три танцора с приклеенными головами (хаммам)"
+  dance_trio: "трое парней танцуют вместе"
+  buzz_green_hoodie: "Мелл бритый, серо-зелёное худи"
+  buzz_puma_black: "Мелл бритый, чёрная кофта Puma, в рост"
+  buzz_black_top: "Мелл бритый/лысый, чёрная кофта"
+  buzz_white_hoodie: "Мелл бритый, белое худи"
+  buzz_chain: "Мелл бритый, чёрный свитер с цепью"
+  buzz_black_tee: "Мелл бритый, чёрная футболка, хохочет"
+  buzz_brown_tee: "Мелл бритый, коричневая футболка"
+  buzz_camo: "Мелл бритый, камуфляжная рубашка"
+  buzz_white_tee_shorts: "Мелл бритый, белая футболка и оранжевые шорты"
+  mell_tiger_sweater: "Мелл, пёстрый красный свитер с тигром"
+  mell_tiger_sweater_cap: "Мелл в белой кепке, пёстрый свитер с тигром"
+  mell_denim_jacket: "Мелл, голубая джинсовая куртка"
+  mell_black_puffer: "Мелл (полный), чёрный пуховик, в полный рост"
+  white_sweat_guy: "парень с короткой стрижкой, белый свитшот с чёрным"
+  mell_black_jacket_bag: "Мелл, чёрная куртка с сумкой через плечо, на улице"
+  mell_navy_track_jacket: "Мелл, тёмная олимпийка со светлыми вставками"
+  mell_purple_tee_beanie: "Мелл в шапке, фиолетовая футболка"
+  mell_black_sweater_stripe: "Мелл, чёрный свитер с белой полосой у ворота"
+  mell_yellow_hoodie: "Мелл в шапке, жёлтое худи"
+  mell_grey_hoodie_money: "Мелл, серое худи, нюхает деньги"
+  bald_closeup_laugh: "лысая голова крупно, хохочет"
+  mell_yellow_tee: "Мелл, жёлтая футболка с принтом"
+  mell_versace_sweater: "Мелл, чёрный свитер с белыми надписями"
+  mell_white_dollar_tee: "Мелл в бежевой кепке, белая футболка с $"
+  mell_gucci_tee: "Мелл, чёрная футболка Gucci"
+  mell_ua_hoodie: "Мелл, светло-серая зипка Under Armour"
+  mell_orange_tee: "Мелл, оранжевая футболка, лицо крупно"
+  mell_nike_tee: "Мелл, андеркат, чёрная футболка Nike"
+  mell_hawaiian: "Мелл, тёмная гавайская рубашка"
+  mell_bird_tee: "Мелл, зализанные волосы, футболка с птицей"
+  mell_blue_track: "Мелл, синяя олимпийка, пьёт"
+  mell_grey_sweat_print: "Мелл, серая кофта с надписью"
+  mell_baroque_shirt: "Мелл, пёстрая рубашка-барокко с цепью"
+  mell_light_blue_shorts: "Мелл, голубая футболка и чёрные шорты, бежит"
+  mell_round_glasses: "Мелл в круглых чёрных очках, цепь"
+  mell_wig: "Мелл в чёрном парике, синее худи"
+  mell_hood_up: "Мелл в чёрном капюшоне"
+  mell_white_cap_camo: "Мелл в белой кепке, синяя камуфляжная куртка"
+  compilation: "нарезка, внутри разные образы — не брать для одной роли"
+  unclear: "не разобрать (тёмный силуэт/смаз)"
+clips:
+  g038: mell_chain_black
+  g043: mell_chain_black
+  g049: mell_heavy_black
+  g055: mell_navy_hoodie
+  g056: mell_logo_tee
+  g058: mell_bald_track_jacket
+  g064: mell_heavy_black
+  g068: mell_teal_cap
+  g071: hammam_dancer
+  g073: mell_heavy_olive
+  g078: mell_navy_hoodie
+  g081: mell_red_cap
+  g082: mell_heavy_olive
+  g084: mell_logo_tee
+  g087: mell_adidas_hoodie
+  g091: mell_tiedye_dance
+  g096: mell_heavy_grunge_tee
+  g099: mell_heavy_black
+  m031: mell_heavy_grey_print
+  m034: mell_dark_tee
+  m036: hammam_trio
+  n001: mell_blue_tee
+  n003: buzz_green_hoodie
+  n006: unclear
+  n007: mell_triangle_tee
+  n016: buzz_puma_black
+  n017: buzz_black_tee
+  n019: mell_black_puffer
+  n020: mell_balmain
+  n022: mell_dark_tee
+  n023: mell_denim_jacket
+  n025: buzz_brown_tee
+  n026: mell_gucci_track
+  n031: mell_heavy_grunge_tee
+  n038: mell_adidas_hoodie
+  n040: mell_beige_jacket
+  n049: mell_grey_cap_jacket
+  n050: mell_heavy_olive
+  n051: mell_heavy_olive
+  n053: unclear
+  n055: mell_heavy_olive
+  n061: mell_red_cap
+  n066: mell_red_cap
+  n069: mell_red_cap
+  n071: mell_dark_tee
+  n074: white_sweat_guy
+  n077: mell_white_cap_black_tee
+  n079: mell_white_cap_brown_jacket
+  n081: mell_yellow_cap_white
+  n082: mell_black_jacket_bag
+  n084: mell_chain_black_tee_full
+  n085: mell_navy_track_jacket
+  n091: buzz_camo
+  n092: buzz_green_hoodie
+  n093: mell_tiger_sweater
+  n095: mell_heavy_black
+  n098: mell_purple_tee_beanie
+  n100: mell_black_sweater_stripe
+  n104: mell_yellow_hoodie
+  n110: buzz_puma_black
+  n112: mell_green_vest
+  n114: mell_blue_tee
+  v001: mell_heavy_black
+  v003: mell_beige_jacket
+  v009: mell_grey_cap
+  v010: mell_black_seams
+  v012: mell_grey_hoodie_money
+  v014: buzz_puma_black
+  v015: mell_beige_jacket
+  v016: bald_closeup_laugh
+  v017: mell_grey_raglan
+  v018: mell_heavy_grey_print
+  v021: mell_heavy_black
+  v022: mell_black_dance
+  v023: mell_black_dance
+  v024: mell_heavy_black
+  v026: mell_maroon_sweater
+  v027: mell_siksilk
+  v028: mell_bw_track_jacket
+  v031: mell_maroon_cap_beige
+  v032: mell_heavy_black
+  v033: mell_moschino
+  v034: mell_blue_tee
+  v035: mell_heavy_black
+  v036: mell_yellow_tee
+  v037: mell_dark_tee
+  v038: unclear
+  v039: mell_adidas_hoodie
+  v040: mell_heavy_olive
+  v041: mell_navy_cap
+  v043: mell_blue_tee
+  v044: mell_red_cap
+  v045: mell_heavy_black
+  v046: mell_grey_raglan
+  v047: mell_tan_cap_black_tee
+  v048: mell_adidas_hoodie
+  v050: buzz_white_tee_shorts
+  v051: mell_moschino
+  v052: mell_tiedye_dance
+  v054: mell_heavy_olive
+  v055: mell_black_seams
+  v056: mell_white_cap_brown_jacket
+  v057: mell_heavy_black
+  v058: mell_versace_sweater
+  v059: buzz_chain
+  v060: mell_white_cap_black_tee
+  v061: mell_bear_hoodie
+  v062: mell_white_dollar_tee
+  v063: mell_gucci_tee
+  v064: mell_dark_tee
+  v065: mell_gucci_track
+  v067: mell_blue_pattern_jacket
+  v068: mell_ua_hoodie
+  v069: mell_orange_tee
+  v070: buzz_green_hoodie
+  v071: mell_suit
+  v074: mell_nike_tee
+  v075: mell_hawaiian
+  v076: mell_bird_tee
+  v077: mell_blue_track
+  v078: mell_blue_tee_cap
+  v079: mell_hugo_dance
+  v080: mell_hugo_dance
+  v081: mell_chain_black_tee_full
+  v082: mell_suit
+  v083: buzz_black_top
+  v085: mell_blue_pattern_jacket
+  v088: mell_yellow_cap_bear
+  v089: mell_navy_logo_tee
+  v090: dance_trio
+  v092: mell_chain_black
+  v094: mell_grey_sweat_print
+  v095: mell_baroque_shirt
+  v096: mell_tiedye_dance
+  v097: mell_heavy_grey_print
+  v098: mell_navy_hoodie
+  v099: mell_tan_cap_black_tee
+  v100: mell_gucci_green
+  v102: mell_green_vest
+  v103: mell_suit
+  v104: mell_tiger_sweater_cap
+  v106: mell_light_blue_shorts
+  v108: mell_round_glasses
+  v110: mell_wig
+  v111: mell_triangle_tee
+  v112: buzz_white_hoodie
+  v113: buzz_black_top
+  v115: mell_navy_logo_tee
+  v116: mell_chain_black
+  v118: mell_chain_black
+  v119: mell_chain_black
+  v121: buzz_white_hoodie
+  v123: mell_hood_up
+  v124: buzz_black_top
+  v125: mell_white_cap_camo
+  v127: hammam_dancer
+  v128: unclear
+  v129: compilation
+  v130: compilation
+  v132: compilation

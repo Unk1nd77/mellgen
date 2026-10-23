@@ -49,6 +49,7 @@ class StageError(Exception):
 from engine.figures import box as figbox, figs  # noqa: E402
 words = json.load(open(WORDS))
 places = yaml.safe_load(open(os.path.join(ROOT, "catalog", "places.yaml")))
+looks = yaml.safe_load(open(os.path.join(ROOT, "catalog", "looks.yaml")))["clips"]
 
 
 def norm(w):
@@ -516,11 +517,29 @@ def main():
         st.run()
     except StageError as e:
         sys.exit(f"ПОСТАНОВЩИК ОТКАЗАЛ: {e}")
+    # образы ролей: у разных ролей — разные образы (иначе зритель путает персонажей), удар v065 не считаем
+    used = {}
+    for b in st.beats:
+        sy = b.get("say")
+        if sy and sy[1] != PUNCH[0]:
+            used.setdefault(sy[0], []).append(looks.get(sy[1], "?"))
+    for r, c in st.cast.items():
+        used.setdefault(r, []).insert(0, looks.get(st.face_initial[r][0], "?"))
+    seen = {}
+    for r, ls in used.items():
+        for lk in dict.fromkeys(ls):
+            if lk in seen and seen[lk] != r and lk not in ("?", "unclear"):
+                sys.exit(f"ПОСТАНОВЩИК ОТКАЗАЛ: образ {lk} у двух ролей ({seen[lk]} и {r}) — зритель их спутает. "
+                         f"Возьми другому персонажу футажи другого образа (catalog/clips.md, «Образы»).")
+            seen[lk] = r
     pj = st.to_puppet()
     d = os.path.join(ROOT, "work", "videos", st.name)
     os.makedirs(d, exist_ok=True)
     json.dump(pj, open(os.path.join(d, "stage.json"), "w"), ensure_ascii=False, indent=1)
     rep = [f"{st.name}: {len(pj['beats'])} долей, ≈{st.t:.1f} с"] + st.report
+    for r, ls in used.items():
+        u = list(dict.fromkeys(ls))
+        rep.append(f"  образ {r}: {', '.join(u)}" + ("  (больше двух — шлифовка: лучше один)" if len(u) > 2 else ""))
     if st.t > 45:
         rep.append("  длинно: больше 45 с — режь")
     if st.t < 12:
