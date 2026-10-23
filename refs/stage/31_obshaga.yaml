@@ -1,0 +1,26 @@
+# «Общага» — эталон владельца (24.10), переписанный на язык постановщика.
+name: ref_obshaga
+header: "POV: 1-й курс подселили к 5-му"
+music: s051
+music_vol: 0.28
+cast:
+  A: {label: "1-й курс", idle: [v043, 0.3]}
+  B: {label: "5-й курс", idle: [n069, 0.2]}
+beats:
+  - scene: room1
+    at: {A: bed}
+    say: {who: A, clip: v043, text: "Сыр, блядь, дай хотя бы хлеба"}
+  - enter: {B: {to: front_right, from: right}}
+    say: {who: B, clip: n026, text: "Ты на кого хлеб крошишь, нахуй?"}
+  - say: {who: A, clip: v115, text: "Я безработный, бомж нахуй"}
+  - say: {who: B, clip: v094, text: "ты не провоцируй на хуйню, реально. Если я улыбаюсь, то не значит, что я добрый, блять."}
+  - say: {who: A, clip: n031, text: "Ой, бля"}
+  - scene: room1
+    at: {B: front_right}
+    time: "3 недели спустя"
+    dur: 1.2
+  - enter: {A: {to: front_left, from: left}}
+    say: {who: A, clip: v059, text: "а я неделю на бокс походил"}
+    time: ""
+  - hit: {who: B, target: A}
+  - say: {who: B, clip: v098, text: "что ты думал в сказку попал? хуй тебе блять! ахахаха!"}

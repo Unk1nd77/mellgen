@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a8ff0"/><stop offset="0.55" stop-color="#8fd6ff"/><stop offset="1" stop-color="#e8fbff"/></linearGradient>
+<linearGradient id="hill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9df25a"/><stop offset="1" stop-color="#2f9e1e"/></linearGradient>
+<radialGradient id="bub" cx="0.35" cy="0.3" r="0.7"><stop offset="0" stop-color="#fff" stop-opacity="0.95"/><stop offset="0.25" stop-color="#e9fbff" stop-opacity="0.35"/><stop offset="0.85" stop-color="#7fd0ff" stop-opacity="0.15"/><stop offset="1" stop-color="#fff" stop-opacity="0.7"/></radialGradient>
+<linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.85"/><stop offset="0.5" stop-color="#bfeaff" stop-opacity="0.35"/><stop offset="1" stop-color="#5fc1ff" stop-opacity="0.25"/></linearGradient>
+</defs>
+<rect width="1080" height="1920" fill="url(#sky)"/>
+<ellipse cx="250" cy="420" rx="230" ry="70" fill="#fff" opacity="0.85"/><ellipse cx="360" cy="390" rx="150" ry="80" fill="#fff" opacity="0.9"/>
+<ellipse cx="820" cy="300" rx="200" ry="60" fill="#fff" opacity="0.8"/><ellipse cx="900" cy="270" rx="120" ry="70" fill="#fff" opacity="0.85"/>
+<rect x="120" y="700" width="260" height="620" rx="40" fill="url(#glass)" stroke="#fff" stroke-width="6"/>
+<rect x="700" y="620" width="240" height="700" rx="40" fill="url(#glass)" stroke="#fff" stroke-width="6"/>
+<rect x="420" y="820" width="240" height="500" rx="120" fill="url(#glass)" stroke="#fff" stroke-width="6"/>
+<path d="M0 1350 Q 300 1180 560 1330 T 1080 1300 V1920 H0Z" fill="url(#hill)"/>
+<path d="M0 1500 Q 400 1380 700 1490 T 1080 1470 V1920 H0Z" fill="#46c22c" opacity="0.9"/>
+<ellipse cx="540" cy="1360" rx="420" ry="30" fill="#fff" opacity="0.25"/>
+<g fill="url(#bub)" stroke="#fff" stroke-opacity="0.8" stroke-width="3">
+<circle cx="140" cy="1000" r="70"/><circle cx="930" cy="980" r="95"/><circle cx="600" cy="560" r="55"/><circle cx="300" cy="1560" r="60"/>
+<circle cx="820" cy="1640" r="45"/><circle cx="480" cy="1180" r="35"/><circle cx="1000" cy="560" r="40"/><circle cx="70" cy="640" r="30"/>
+</g></svg>

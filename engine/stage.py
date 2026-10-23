@@ -1,0 +1,500 @@
+"""Постановщик: сценарий словами → координаты для engine/puppet.py → готовый ролик.
+
+Запуск: .venv/bin/python -m engine.stage <сценарий.yaml> [--check]
+  --check  — только проверить и разложить, без рендера (быстро).
+Ролик: work/videos/<name>/out.mp4, рядом stage.json (что ушло в puppet) и stage.txt (отчёт постановщика).
+
+Сценарий (YAML):
+  name: 51_lift                       # латиница, имя папки
+  header: "Когда в Мурино сломался лифт"   # белая плашка сверху; *слово* — жёлтым
+  music: s051                         # id из catalog/clips.md (раздел «Музыка»)
+  music_vol: 0.26                     # 0.2–0.3
+  cast:
+    A: {label: "Курьер", idle: v043}            # idle — каким футажом стоит, пока молчит (кадр 0.3 с)
+    B: {label: "Житель", idle: [n069, 0.2]}     # можно [футаж, секунда кадра]
+  beats:
+    - scene: room1                    # новое место (catalog/places.yaml); со 2-й сцены — растворение
+      at: {A: bed, B: front_right}    # кто где стоит с начала сцены; остальных в кадре нет
+      time: "3 недели спустя"         # надпись в углу (держится до смены; "" — убрать)
+      say: {who: A, clip: v043, text: "Сыр, блядь, дай хотя бы хлеба"}
+    - say: {who: B, clip: n026, text: "Ты на кого хлеб крошишь"}
+      enter: {C: {to: front_left, from: left}}   # въехать (from: left|right|bottom|top)
+    - hit: {who: B, target: A}        # удар v065: подход, удар со звуком, цель улетает с поворотом
+    - leave: {A: right}               # уйти за край: left|right|bottom|top
+    - move: {A: front_left}           # перейти на другое место
+    - fall: A                         # провалиться вниз
+    - fly: A                          # улететь вверх с вращением
+    - burn: A                         # сгореть: фигура тает, на её месте кучка углей
+    - wait: 0.8                       # пауза: все стоят
+  Места — имя из places.yaml или [x, низ, высота] прямо в кадре 720x1280.
+  В say вместо text можно from/to (секунды футажа). turn: {A: true} — отразить фигуру по горизонтали.
+"""
+import json, os, re, subprocess, sys
+import yaml
+
+from engine.paths import MEMES, ROOT, WORDS
+
+W, H = 720, 1280
+PUNCH = ("v065", 0.0, 1.6, 1.3)   # футаж, начало, конец, когда кулак (выбор владельца)
+OUTRO = 1.6
+
+
+class StageError(Exception):
+    pass
+
+
+from engine.figures import box as figbox, figs  # noqa: E402
+words = json.load(open(WORDS))
+places = yaml.safe_load(open(os.path.join(ROOT, "catalog", "places.yaml")))
+
+
+def norm(w):
+    return re.sub(r"[^a-zа-я0-9]", "", w.lower().replace("ё", "е"))
+
+
+def find_phrase(cid, text):
+    """кусок текста → (начало, конец) в секундах футажа"""
+    ws = words.get(cid)
+    if not ws:
+        raise StageError(f"у {cid} нет распознанных слов — задай from/to")
+    want = [norm(w) for w in text.split() if norm(w)]
+    have = [norm(w["w"]) for w in ws]
+    for i in range(len(have) - len(want) + 1):
+        if have[i:i + len(want)] == want:
+            s, e = ws[i]["s"], ws[i + len(want) - 1]["e"]
+            nxt = ws[i + len(want)]["s"] if i + len(want) < len(ws) else figs[cid]["dur"]
+            return s, min(e + 0.15, nxt - 0.02, figs[cid]["dur"])
+    raise StageError(f"в {cid} нет фразы «{text}». Там: {' '.join(w['w'] for w in ws)}")
+
+
+def cidof(shot):
+    return shot if isinstance(shot, str) else shot[0]
+
+
+def vis(shot, flip=False):
+    """shot — футаж или (футаж, с, до): рамка фигуры только за тот кусок, что идёт в кадре"""
+    if isinstance(shot, str):
+        return tuple(figbox(shot, flip=flip))
+    # по высоте — рамка за весь клип (масштаб фигуры не скачет от кадра к кадру),
+    # по ширине — только за показанный кусок (так соседи не расталкиваются из-за жеста в другом месте клипа)
+    x0, _, x1, _ = figbox(shot[0], shot[1], shot[2], flip)
+    _, y0, _, y1 = figbox(shot[0], flip=flip)
+    return (x0, y0, x1, y1)
+
+
+def clip_coords(shot, x, bottom, hv, flip):
+    """где поставить клип, чтобы видимая фигура встала центром в x, низом в bottom и была высотой hv"""
+    f = figs[cidof(shot)]
+    x0, y0, x1, y1 = vis(shot, flip)
+    hc = hv / max(0.05, y1 - y0)
+    wc = hc * (f["w"] - 6) / (f["h"] - 6)
+    return round(x - wc * ((x0 + x1) / 2 - 0.5), 1), round(bottom + hc * (1 - y1), 1), round(hc, 1)
+
+
+def vis_box(shot, x, bottom, hv, flip):
+    f = figs[cidof(shot)]
+    x0, y0, x1, y1 = vis(shot, flip)
+    wv = hv / max(0.05, y1 - y0) * (x1 - x0) * (f["w"] - 6) / (f["h"] - 6)
+    return (x - wv / 2, bottom - hv, x + wv / 2, bottom)
+
+
+def fit(cid, p, flip):
+    """фигура на месте не должна вылезать вбок: сдвигаем внутрь, а если шире кадра — уменьшаем.
+    Фигуру за краем кадра (въезжает, уходит) не трогаем."""
+    x, b, hv = p
+    if x < 0 or x > W or b > H + 10 or b < 0:
+        return p
+    bx = vis_box(cid, x, b, hv, flip)
+    wv = bx[2] - bx[0]
+    if wv > W - 16:
+        hv *= (W - 16) / wv
+        wv = W - 16
+    x = min(max(x, 8 + wv / 2), W - 8 - wv / 2)
+    return [x, b, hv]
+
+
+def onscreen(p):
+    return 0 <= p[0] <= W and 0 <= p[1] <= H + 10
+
+
+def resolve(P, shown, flips):
+    """раздвинуть фигуры, которые налезают друг на друга: сначала разводим в стороны,
+    не помогло — обе чуть уменьшаем. Так фигуры никогда не накладываются (правило владельца)."""
+    P = {r: fit(shown[r], p, flips[r]) for r, p in P.items()}
+    rs = [r for r in P if onscreen(P[r])]
+    for _ in range(40):
+        bad = False
+        for i in range(len(rs)):
+            for j in range(i + 1, len(rs)):
+                a, c = rs[i], rs[j]
+                A_ = vis_box(shown[a], *P[a], flips[a]); C_ = vis_box(shown[c], *P[c], flips[c])
+                if min(A_[3], C_[3]) - max(A_[1], C_[1]) <= 12:
+                    continue
+                ov = min(A_[2], C_[2]) - max(A_[0], C_[0]) + 16
+                if ov <= 16 + 12 - 12 or ov <= 0:
+                    continue
+                bad = True
+                L, R = (a, c) if P[a][0] <= P[c][0] else (c, a)
+                P[L] = fit(shown[L], [P[L][0] - ov / 2, P[L][1], P[L][2]], flips[L])
+                P[R] = fit(shown[R], [P[R][0] + ov / 2, P[R][1], P[R][2]], flips[R])
+                A_ = vis_box(shown[a], *P[a], flips[a]); C_ = vis_box(shown[c], *P[c], flips[c])
+                if min(A_[2], C_[2]) - max(A_[0], C_[0]) > 0:
+                    for r in (L, R):
+                        P[r] = fit(shown[r], [P[r][0], P[r][1], P[r][2] * 0.94], flips[r])
+        if not bad:
+            break
+    return P
+
+
+class Stage:
+    def __init__(self, sc):
+        self.sc = sc
+        self.name = sc["name"]
+        self.cast = sc["cast"]
+        self.pos = {}       # роль -> [x, низ, высота видимой фигуры]
+        self.face = {}      # роль -> [футаж, секунда] — каким кадром стоит молча
+        self.flip = {}
+        self.place = None
+        self.beats = []     # для puppet
+        self.extra_roles = {}
+        self.drawn = {}
+        self.report = []
+        self.t = 0.0
+        self.last_say = None
+        for r, c in self.cast.items():
+            idle = c.get("idle")
+            if not idle:
+                raise StageError(f"у роли {r} нет idle")
+            self.face[r] = [idle, 0.3] if isinstance(idle, str) else list(idle)
+            self.flip[r] = bool(c.get("flip"))
+            self._check_clip(self.face[r][0])
+
+    def _check_clip(self, cid):
+        if cid not in figs:
+            raise StageError(f"футажа {cid} нет среди фигурок (catalog/clips.md)")
+        if cid in ("v038",):
+            raise StageError(f"{cid} не брать (пометка владельца в catalog/notes.yaml)")
+
+    def spot(self, v):
+        if isinstance(v, list):
+            return [float(a) for a in v]
+        spots = places[self.place]["spots"]
+        if v not in spots:
+            raise StageError(f"на «{self.place}» нет места «{v}». Есть: {', '.join(spots)}")
+        return [float(a) for a in spots[v]]
+
+    def offscreen(self, r, side, at):
+        x, b, hv = at
+        shot = (self.face[r][0], self.face[r][1], self.face[r][1])
+        bx = vis_box(shot, x, b, hv, self.flip[r])
+        half = (bx[2] - bx[0]) / 2
+        return {"left": [-half - 30, b, hv], "right": [W + half + 30, b, hv],
+                "bottom": [x, H + hv + 30, hv], "top": [x, -40, hv]}[side]
+
+    # ---- одна «доля» для puppet ----
+    def emit(self, dur=None, say=None, moves=None, extra=None, label=""):
+        """moves: роль -> (куда [x,b,hv], с, до, поворот, сглаживание).
+        self.pos — где роль должна стоять по сценарию; self.drawn — где её реально нарисовали в конце прошлой доли
+        (после раздвигания). Если раскладка изменилась — фигура плавно переезжает, а не прыгает."""
+        moves = dict(moves or {})
+        orig = dict(moves)
+        self.drawn = {r: v for r, v in self.drawn.items() if r in self.pos}
+        b = dict(extra or {})
+        place, move, still = {}, {}, {}
+        # что именно показывает каждая роль в эту долю: кусок футажа говорящего или застывший кадр молчащего
+        shown = {}
+        for r in self.pos:
+            if say and say[0] == r:
+                shown[r] = (say[1], max(0, say[2] - 0.05), say[2] + (dur if dur is not None else say[3] - say[2] + 0.12))
+            else:
+                shown[r] = (self.face[r][0], self.face[r][1], self.face[r][1])
+        flying = {r for r, m in moves.items() if m[3] or m[4] == "lin"}
+        end = resolve({r: (moves[r][0] if r in moves else p) for r, p in self.pos.items() if r not in flying},
+                      shown, self.flip)
+        for r in self.pos:
+            fl = self.flip[r]
+            cid = shown[r]
+            if r in orig and not onscreen(self.pos[r]):
+                frm = self.pos[r]                       # въезжает из-за края
+            else:
+                frm = self.drawn.get(r, self.pos[r])
+            frm = fit(cid, frm, fl)
+            place[r] = list(clip_coords(cid, *frm, fl))
+            if r in moves:
+                to, a, bnd, rot, kind = moves[r]
+                to = end.get(r, to)
+                moves[r] = (to, a, bnd, rot, kind)
+            elif max(abs(u - v) for u, v in zip(frm, end[r])) > 4:
+                moves[r] = (end[r], 0, 0.4, 0, "smooth")   # подвинуться, чтобы всем хватило места
+            if r in moves:
+                to, a, bnd, rot, kind = moves[r]
+                move[r] = [*clip_coords(cid, *fit(cid, to, fl), fl), a, bnd, rot, kind]
+            if not (say and say[0] == r):
+                still[r] = list(self.face[r])
+            self.drawn[r] = frm
+        b.update(place=place, still=still)
+        if move:
+            b["move"] = move
+        flips = [r for r in self.pos if self.flip[r]]
+        if flips:
+            b["flip"] = flips
+        if say:
+            b["say"] = list(say)
+        if dur is not None:
+            b["dur"] = round(dur, 3)
+        self.drawn_start = {r: v for r, v in self.drawn.items() if r in self.pos}
+        self._check_layout(b, shown, moves, label)
+        self.beats.append(b)
+        d = b.get("dur", (say[3] - max(0, say[2] - 0.05) + 0.12) if say else 1.0)
+        self.t += d
+        for r, m in moves.items():
+            self.drawn[r] = list(m[0])
+        for r, m in orig.items():
+            self.pos[r] = list(m[0])        # куда шёл по сценарию (без раздвигания)
+        if say:
+            self.face[say[0]] = [say[1], max(say[2], say[3] - 0.08)]
+        return d
+
+    def _check_layout(self, b, shown, moves, label):
+        """фигуры не накладываются, не вылезают вбок, действие занимает кадр"""
+        when = [("начало", {r: self.drawn_start[r] for r in self.pos})]
+        if moves:
+            when.append(("конец", {r: (moves[r][0] if r in moves else self.drawn_start[r]) for r in self.pos}))
+        for tag, pp in when:
+            boxes = {}
+            for r, p in pp.items():
+                m = moves.get(r)
+                if m and (m[3] or m[4] == "lin"):      # улетает/падает — не считаем
+                    continue
+                if m and tag == "конец" and (p[0] < 0 or p[0] > W or p[1] > H + 10 or p[1] < 0):
+                    continue                          # уходит за край
+                if tag == "начало" and (p[0] < 0 or p[0] > W or p[1] > H + 10):
+                    continue                          # ещё за краем — въезжает
+                boxes[r] = vis_box(shown[r], *fit(shown[r], p, self.flip[r]), self.flip[r])
+            if b.get("touch"):
+                continue
+            rs = list(boxes)
+            for i in range(len(rs)):
+                for j in range(i + 1, len(rs)):
+                    a, c = boxes[rs[i]], boxes[rs[j]]
+                    ov = min(a[2], c[2]) - max(a[0], c[0])
+                    ovy = min(a[3], c[3]) - max(a[1], c[1])
+                    if ov > 12 and ovy > 12:
+                        raise StageError(f"{label}: {rs[i]} и {rs[j]} накладываются на {ov:.0f} px ({tag}). "
+                                         f"Раздвинь места или уменьши фигуры.")
+            for r, bx in boxes.items():
+                if bx[0] < -15 or bx[2] > W + 15:
+                    raise StageError(f"{label}: {r} вылезает за край кадра ({tag}): {bx[0]:.0f}…{bx[2]:.0f}. "
+                                     f"Сдвинь место или уменьши.")
+                if bx[1] < 150:
+                    self.report.append(f"  {label}: {r} заходит под плашку сверху (верх {bx[1]:.0f})")
+            # размер действия меряем там, где доля кончается (въезды и раздвигания к этому моменту закончились)
+            if boxes and tag == when[-1][0]:
+                tallest = max(bx[3] - bx[1] for bx in boxes.values())
+                span = max(bx[2] for bx in boxes.values()) - min(bx[0] for bx in boxes.values())
+                # планка — «Общага» и «Баня» владельца: один на кровати 300 px; трое на полках по 210–240
+                ok = tallest >= 300 or (span >= 0.8 * W and tallest >= 260) or (len(boxes) >= 3 and tallest >= 200 and span >= 0.6 * W)
+                if not ok:
+                    raise StageError(f"{label}: действие слишком мелкое ({tag}) — самая большая фигура "
+                                     f"{tallest:.0f} px, вместе по ширине {span:.0f} px. Нужно: кто-то ≥ 300 px "
+                                     f"(или трое и больше по ≥ 200 на ≥ 430 px ширины). Возьми места крупнее, "
+                                     f"футаж поуже или убери лишнего из кадра.")
+
+    # ---- действия сценария ----
+    def run(self):
+        for i, beat in enumerate(self.sc["beats"]):
+            label = f"доля {i + 1}"
+            try:
+                self.do(beat, label)
+            except StageError as e:
+                raise StageError(str(e) if str(e).startswith("доля") else f"{label}: {e}")
+        self.outro()
+
+    def do(self, beat, label):
+        extra = {}
+        moves = {}
+        if "scene" in beat:
+            first = self.place is None
+            self.place = beat["scene"]
+            if self.place not in places:
+                raise StageError(f"места «{self.place}» нет в catalog/places.yaml")
+            extra["bg"] = self.place
+            if not first:
+                extra["xfade"] = True
+            gone = [r for r in self.pos if r not in beat.get("at", {})]
+            if gone:
+                extra["hide"] = gone
+            for r in gone:
+                del self.pos[r]
+            for r, v in beat.get("at", {}).items():
+                self.pos[r] = self.spot(v)
+                self.drawn.pop(r, None)
+        if "time" in beat:
+            extra["corner"] = beat["time"]
+        if "header" in beat:
+            extra["header"] = beat["header"]
+        for r, v in (beat.get("turn") or {}).items():
+            self.flip[r] = bool(v)
+        say = None
+        if "say" in beat:
+            s = beat["say"]
+            self._check_clip(s["clip"])
+            if s["who"] not in self.pos and s["who"] not in (beat.get("enter") or {}):
+                raise StageError(f"{s['who']} говорит, но его нет в кадре")
+            if "text" in s:
+                a, e = find_phrase(s["clip"], s["text"])
+            else:
+                a, e = float(s.get("from", 0)), float(s.get("to", figs[s["clip"]]["dur"]))
+                cut = [w for w in words.get(s["clip"], []) if w["s"] < e - 0.05 < w["e"] - 0.1 or w["s"] < a < w["e"] - 0.1]
+                if cut:
+                    raise StageError(f"фраза {s['clip']} {a}–{e} режет слово «{cut[0]['w']}» "
+                                     f"({cut[0]['s']}–{cut[0]['e']}). Задай text или сдвинь from/to.")
+            say = [s["who"], s["clip"], round(a, 2), round(e, 2)]
+            self.last_say = say
+        for r, v in (beat.get("enter") or {}).items():
+            to = self.spot(v["to"])
+            self.pos[r] = self.offscreen(r, v.get("from", "left"), to)
+            moves[r] = (to, 0, float(v.get("time", 0.7)), 0, "smooth")
+        for r, v in (beat.get("move") or {}).items():
+            moves[r] = (self.spot(v), 0, 0.6, 0, "smooth")
+        for r, side in (beat.get("leave") or {}).items():
+            moves[r] = (self.offscreen(r, side, self.pos[r]), 0, 0.6, 0, "accel")
+        if "hit" in beat:
+            return self.hit(beat["hit"], extra, label)
+        for kind in ("fall", "fly", "burn"):
+            if kind in beat:
+                return getattr(self, kind)(beat[kind], extra, moves, label)
+        dur = beat.get("dur", beat.get("wait"))
+        if not say and dur is None:
+            dur = max([m[2] for m in moves.values()] + [1.0]) + 0.1
+        self.emit(dur=dur, say=say, moves=moves, extra=extra, label=label)
+        for r, side in (beat.get("leave") or {}).items():
+            self.beats[-1].setdefault("hide_after", []).append(r)
+            del self.pos[r]
+
+    def hit(self, h, extra, label):
+        who, tgt = h["who"], h["target"]
+        for r in (who, tgt):
+            if r not in self.pos:
+                raise StageError(f"удар: {r} нет в кадре")
+        cid, a, e, fist = PUNCH
+        # кулак у v065 направлен вправо; если цель слева — отражаем
+        tleft = self.pos[tgt][0] < self.pos[who][0]
+        self.flip[who] = tleft
+        hp, tp = self.drawn.get(who, self.pos[who]), self.drawn.get(tgt, self.pos[tgt])
+        hb = vis_box((cid, a, e), *hp, tleft)
+        tb = vis_box((self.face[tgt][0], self.face[tgt][1], self.face[tgt][1]), *tp, self.flip[tgt])
+        gap = (hb[0] - tb[2]) if tleft else (tb[0] - hb[2])
+        if gap > 40:   # подходит к цели
+            x, b, _ = hp
+            to = [x - (gap - 10) if tleft else x + (gap - 10), b, self.pos[who][2]]
+            self.emit(dur=0.55, moves={who: (to, 0, 0.5, 0, "smooth")}, extra=extra, label=label + " (подход)")
+            extra = {}
+        extra = dict(extra, touch=True, sfx=[["hit", fist]])
+        self.emit(say=[who, cid, a, e], extra=extra, label=label + " (удар)")
+        x, b, hv = self.drawn.get(tgt, self.pos[tgt])
+        away = [-500 if tleft else W + 500, -300, hv * 0.6]
+        self.face[who] = [cid, 1.5]
+        self.emit(dur=1.15, moves={tgt: (away, 0, 1.0, -720 if tleft else 720, "lin")}, extra={"touch": True},
+                  label=label + " (отлёт)")
+        self.beats[-1]["hide_after"] = [tgt]
+        del self.pos[tgt]
+
+    def fall(self, r, extra, moves, label):
+        x, b, hv = self.pos[r]
+        moves[r] = ([x, H + hv + 60, hv], 0, 0.7, 25, "accel")
+        self.emit(dur=0.8, moves=moves, extra=extra, label=label)
+        self.beats[-1]["hide_after"] = [r]
+        del self.pos[r]
+
+    def fly(self, r, extra, moves, label):
+        x, b, hv = self.pos[r]
+        moves[r] = ([x, -200, hv * 0.6], 0, 1.0, 720, "lin")
+        self.emit(dur=1.1, moves=moves, extra=extra, label=label)
+        self.beats[-1]["hide_after"] = [r]
+        del self.pos[r]
+
+    def burn(self, r, extra, moves, label):
+        x, b, hv = self.pos[r]
+        coal = "c_" + r
+        self.extra_roles[coal] = {"img": "coal"}
+        extra = dict(extra, touch=True, fadein={coal: 1.1}, fadeout={r: 1.1})
+        # кучка углей — шириной с фигуру, на том же низу
+        cb = vis_box((self.face[r][0], self.face[r][1], self.face[r][1]), x, b, hv, self.flip[r])
+        cw = max(160, (cb[2] - cb[0]) * 0.9)
+        extra["place_img"] = {coal: [x, min(b, H) + 5, cw * 230 / 420]}
+        self.emit(dur=1.4, moves=moves, extra=extra, label=label)
+        self.beats[-1]["hide_after"] = [r]
+        del self.pos[r]
+
+    def outro(self):
+        """хвост: последний говоривший ещё двигается без звука, музыка громче и уходит"""
+        if not self.last_say:
+            raise StageError("в ролике никто не говорит")
+        r, cid, a, e = self.last_say
+        if r in self.pos and self.sc.get("tail") != "still":
+            # в хвосте футаж идёт дальше без звука — значит, там не должно быть слов (иначе видно немой рот)
+            more = [w["w"] for w in words.get(cid, []) if e - 0.05 < w["s"] < e + OUTRO]
+            end = min(figs[cid]["dur"], e + OUTRO)
+            if not more and end - e > 0.8:
+                self.emit(say=[r, cid, e, end], dur=OUTRO, extra={"mute": True}, label="хвост")
+                return
+            # дальше в футаже говорят (вышел бы немой рот) или футаж кончился — последний кадр медленно наезжает
+            x, b, hv = self.drawn.get(r, self.pos[r])
+            self.report.append(f"  хвост: {cid} дальше говорит/кончается — в хвосте медленный наезд на последний кадр")
+            self.emit(dur=OUTRO, moves={r: ([x, b, hv * 1.07], 0, OUTRO, 0, "smooth")}, label="хвост")
+        else:
+            self.emit(dur=OUTRO, label="хвост")
+
+    def to_puppet(self):
+        """перевод в формат puppet: hide_after → hide в следующей доле, картинки — в place"""
+        out, pending = [], []
+        for b in self.beats:
+            b = dict(b)
+            hide = b.pop("hide_after", [])
+            if pending:
+                b["hide"] = b.get("hide", []) + pending
+                for r in pending:
+                    b["place"].pop(r, None); b["still"].pop(r, None)
+            pending = hide
+            for k, v in b.pop("place_img", {}).items():
+                b["place"][k] = v
+            out.append(b)
+        roles = {r: {"label": c.get("label"), "face": self.face_initial[r]} for r, c in self.cast.items()}
+        roles.update(self.extra_roles)
+        return {"name": self.name, "music": self.sc.get("music", "s051"),
+                "music_vol": self.sc.get("music_vol", 0.26), "header": self.sc.get("header", ""),
+                "outro": OUTRO, "outro_boost": 1.5, "roles": roles, "beats": out}
+
+
+def main():
+    path = sys.argv[1]
+    sc = yaml.safe_load(open(path))
+    st = Stage(sc)
+    st.face_initial = {r: list(v) for r, v in st.face.items()}
+    try:
+        st.run()
+    except StageError as e:
+        sys.exit(f"ПОСТАНОВЩИК ОТКАЗАЛ: {e}")
+    pj = st.to_puppet()
+    d = os.path.join(ROOT, "work", "videos", st.name)
+    os.makedirs(d, exist_ok=True)
+    json.dump(pj, open(os.path.join(d, "stage.json"), "w"), ensure_ascii=False, indent=1)
+    rep = [f"{st.name}: {len(pj['beats'])} долей, ≈{st.t:.1f} с"] + st.report
+    if st.t > 45:
+        rep.append("  длинно: больше 45 с — режь")
+    if st.t < 12:
+        rep.append("  коротко: меньше 12 с")
+    open(os.path.join(d, "stage.txt"), "w").write("\n".join(rep) + "\n")
+    print("\n".join(rep))
+    if "--check" in sys.argv:
+        return
+    out = os.path.join(d, "out.mp4")
+    r = subprocess.run([sys.executable, "-m", "engine.puppet", os.path.join(d, "stage.json"), out], cwd=ROOT)
+    if r.returncode:
+        sys.exit("рендер упал")
+    print(out)
+
+
+if __name__ == "__main__":
+    main()

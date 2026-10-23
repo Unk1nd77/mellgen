@@ -1,0 +1,7 @@
+old/
+work/
+.venv/
+catalog/sheets/
+__pycache__/
+*.pyc
+.DS_Store
