@@ -82,8 +82,9 @@ def header_png(text):
 
 
 def label_png(text):
+    fs = min(34, int(280 / max(1, len(text) * 0.58)))   # длинная подпись — мельче, но целиком
     return png(f'''<svg xmlns="http://www.w3.org/2000/svg" width="300" height="56">
-<text x="150" y="40" font-family="{FONT}" font-weight="bold" font-size="34" text-anchor="middle" fill="white"
+<text x="150" y="40" font-family="{FONT}" font-weight="bold" font-size="{fs}" text-anchor="middle" fill="white"
  stroke="black" stroke-width="6" paint-order="stroke" stroke-linejoin="round">{esc(text)}</text></svg>''')
 
 
@@ -255,7 +256,7 @@ for bi, b in enumerate(sc["beats"]):
             cx = (bx[0] + bx[2]) / 2 - 0.5
             asp = (iw_ - 6) / (ih_ - 6)
             args += ["-loop", "1", "-t", f"{dur:.3f}", "-i", label_png(lab)]
-            fc.append(f"[{cur}][{idx}:v]overlay=x='{X}+{Hh}*{asp:.4f}*{cx:.4f}-150':"
+            fc.append(f"[{cur}][{idx}:v]overlay=x='min({W - 300},max(0,{X}+{Hh}*{asp:.4f}*{cx:.4f}-150))':"
                       f"y='max(0,{YB}-{Hh}*{1 - bx[1]:.4f}-50)':eval=frame[o{idx}]")
             cur = f"o{idx}"; idx += 1
         state[r] = end
