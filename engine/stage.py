@@ -532,6 +532,12 @@ def main():
                 sys.exit(f"ПОСТАНОВЩИК ОТКАЗАЛ: образ {lk} у двух ролей ({seen[lk]} и {r}) — зритель их спутает. "
                          f"Возьми другому персонажу футажи другого образа (catalog/clips.md, «Образы»).")
             seen[lk] = r
+    # владелец: «Общага в 4 утра» с четырьмя образами у роли — «как-то спутано» (24.10)
+    for r, ls in used.items():
+        u = list(dict.fromkeys(ls))
+        if len(u) > 2:
+            sys.exit(f"ПОСТАНОВЩИК ОТКАЗАЛ: у роли {r} {len(u)} образа ({', '.join(u)}) — больше двух зритель путает. "
+                     f"Оставь один-два образа: смени реплики на фразы этих образов.")
     pj = st.to_puppet()
     d = os.path.join(ROOT, "work", "videos", st.name)
     os.makedirs(d, exist_ok=True)
@@ -539,7 +545,7 @@ def main():
     rep = [f"{st.name}: {len(pj['beats'])} долей, ≈{st.t:.1f} с"] + st.report
     for r, ls in used.items():
         u = list(dict.fromkeys(ls))
-        rep.append(f"  образ {r}: {', '.join(u)}" + ("  (больше двух — шлифовка: лучше один)" if len(u) > 2 else ""))
+        rep.append(f"  образ {r}: {', '.join(u)}")
     if st.t > 45:
         rep.append("  длинно: больше 45 с — режь")
     if st.t < 12:
