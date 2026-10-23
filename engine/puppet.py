@@ -76,7 +76,7 @@ def header_png(text):
         parts = l.split("*")
         spans = "".join(f'<tspan fill="{"#e8a400" if j % 2 else "black"}">{esc(p)}</tspan>' for j, p in enumerate(parts))
         rows.append(f'<text x="{W/2}" y="{90 + 14 + fs * 0.9 + i * lh:.0f}" font-family="{FONT}" font-weight="bold" '
-                    f'font-size="{fs}" text-anchor="middle">{spans}</text>')
+                    f'font-size="{fs}" text-anchor="middle" xml:space="preserve">{spans}</text>')
     return png(f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{90 + hgt + 10}">
 <rect x="{x0:.0f}" y="90" width="{width:.0f}" height="{hgt}" rx="14" fill="white"/>{"".join(rows)}</svg>''')
 
@@ -97,6 +97,16 @@ def clip_src(cid):
     if cid.startswith("img:"):
         return os.path.join(BG, cid[4:] + ".png")
     return os.path.join(SITE, items[cid]["alpha"]["webm"])
+
+
+_audio = {}
+def has_audio(src):
+    """у немых футажей (гифки) нет звуковой дорожки — тогда в доле тишина"""
+    if src not in _audio:
+        o = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=index",
+                            "-of", "csv=p=0", src], capture_output=True, text=True).stdout.strip()
+        _audio[src] = bool(o)
+    return _audio[src]
 
 
 _dims = {}
@@ -261,7 +271,7 @@ for bi, b in enumerate(sc["beats"]):
         fc.append(f"[{idx}:v]format=rgba,fade=out:st=0:d=0.4:alpha=1[pv]")
         fc.append(f"[{cur}][pv]overlay=0:0[o{idx}]"); cur = f"o{idx}"; idx += 1
     fc.append(f"[{cur}]format=yuv420p[v]")
-    if spk_idx is not None and not b.get("mute"):
+    if spk_idx is not None and not b.get("mute") and has_audio(clip_src(cid)):
         fc.append(f"[{spk_idx}:a]asetpts=PTS-STARTPTS,aformat=sample_rates=48000:channel_layouts=stereo,apad=whole_dur={dur:.3f}[a]")
         amap = "[a]"
     else:

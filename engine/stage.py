@@ -29,6 +29,8 @@
     - wait: 0.8                       # пауза: все стоят
   Места — имя из places.yaml или [x, низ, высота] прямо в кадре 720x1280.
   В say вместо text можно from/to (секунды футажа). turn: {A: true} — отразить фигуру по горизонтали.
+  idle: {A: v044} в доле — сменить, каким кадром роль стоит молча (тот же человек!). Немые футажи (гифки) в say
+  можно: в доле будет тишина под музыку — задай from/to.
 """
 import json, os, re, subprocess, sys
 import yaml
@@ -348,6 +350,10 @@ class Stage:
             extra["corner"] = beat["time"]
         if "header" in beat:
             extra["header"] = beat["header"]
+        for r, v in (beat.get("idle") or {}).items():   # сменить, каким кадром роль стоит молча
+            v = [v, 0.3] if isinstance(v, str) else list(v)
+            self._check_clip(v[0])
+            self.face[r] = v
         for r, v in (beat.get("turn") or {}).items():
             self.flip[r] = bool(v)
         say = None
@@ -401,20 +407,23 @@ class Stage:
         hp, tp = self.drawn.get(who, self.pos[who]), self.drawn.get(tgt, self.pos[tgt])
         hb = vis_box((cid, a, e), *hp, tleft)
         tb = vis_box((self.face[tgt][0], self.face[tgt][1], self.face[tgt][1]), *tp, self.flip[tgt])
-        gap = (hb[0] - tb[2]) if tleft else (tb[0] - hb[2])
-        # подходит к цели и встаёт с ней в один ряд (тот же низ и рост) — иначе кулак бьёт в пустоту
-        same_row = abs(hp[1] - tp[1]) < 60 and abs(hp[2] - tp[2]) < 0.35 * tp[2]
-        if gap > 40 or not same_row:
-            x, b, hv = hp
-            if not same_row:
-                # рост и низ — как у цели; встаёт вплотную с той стороны, где стоял
-                b, hv = tp[1], tp[2]
-                hb = vis_box((cid, a, e), tp[0], b, hv, tleft)
-                gap_x = (hb[2] - hb[0]) / 2 + (tb[2] - tb[0]) / 2 + 10
-                to = [tp[0] + gap_x if tleft else tp[0] - gap_x, b, hv]
-            else:
-                to = [x - (gap - 10) if tleft else x + (gap - 10), b, self.pos[who][2]]
-            self.emit(dur=0.55, moves={who: (to, 0, 0.5, 0, "smooth")}, extra=extra, label=label + " (подход)")
+        # У v065 фигура срезана краем клипа со спины. Бьющий встаёт спиной к краю кадра (как в эталоне «Общага»),
+        # в один ряд с целью (её низ, рост не меньше 380 — удар крупно), цель подходит под кулак.
+        b0 = tp[1]
+        hv = max(tp[2], min(380.0, H - 40), hp[2]) if b0 >= H - 20 else max(tp[2], hp[2] * 0.8)
+        hb = vis_box((cid, a, e), W / 2, b0, hv, tleft)
+        half = (hb[2] - hb[0]) / 2
+        hx = W - 4 - half if tleft else 4 + half
+        hto = [hx, b0, hv]
+        hb = vis_box((cid, a, e), *hto, tleft)
+        th = (tb[2] - tb[0]) / 2
+        tx = hb[0] + 20 - th if tleft else hb[2] - 20 + th
+        tx = min(max(tx, th + 4), W - 4 - th)
+        tto = [tx, tp[1], tp[2]]
+        far = max(abs(hto[0] - hp[0]), abs(hto[1] - hp[1]), abs(hto[2] - hp[2]), abs(tto[0] - tp[0])) > 15
+        if far:
+            self.emit(dur=0.55, moves={who: (hto, 0, 0.5, 0, "smooth"), tgt: (tto, 0, 0.5, 0, "smooth")},
+                      extra=dict(extra, touch=True), label=label + " (подход)")
             extra = {}
         extra = dict(extra, touch=True, sfx=[["hit", fist]])
         self.emit(say=[who, cid, a, e], extra=extra, label=label + " (удар)")
