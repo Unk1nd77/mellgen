@@ -158,6 +158,7 @@ class Stage:
         self.beats = []     # для puppet
         self.extra_roles = {}
         self.drawn = {}
+        self.props = []     # картинки-предметы в кадре (угли)
         self.report = []
         self.t = 0.0
         self.last_say = None
@@ -216,8 +217,10 @@ class Stage:
             cid = shown[r]
             if r in orig and not onscreen(self.pos[r]):
                 frm = self.pos[r]                       # въезжает из-за края
+            elif r in self.drawn:
+                frm = self.drawn[r]
             else:
-                frm = self.drawn.get(r, self.pos[r])
+                frm = end.get(r, self.pos[r])          # только что поставлен — сразу на разложенное место
             frm = fit(cid, frm, fl)
             place[r] = list(clip_coords(cid, *frm, fl))
             if r in moves:
@@ -321,11 +324,12 @@ class Stage:
             extra["bg"] = self.place
             if not first:
                 extra["xfade"] = True
-            gone = [r for r in self.pos if r not in beat.get("at", {})]
+            gone = [r for r in self.pos if r not in beat.get("at", {})] + list(self.props)
+            self.props = []
             if gone:
                 extra["hide"] = gone
             for r in gone:
-                del self.pos[r]
+                self.pos.pop(r, None)
             for r, v in beat.get("at", {}).items():
                 self.pos[r] = self.spot(v)
                 self.drawn.pop(r, None)
@@ -345,7 +349,9 @@ class Stage:
                 a, e = find_phrase(s["clip"], s["text"])
             else:
                 a, e = float(s.get("from", 0)), float(s.get("to", figs[s["clip"]]["dur"]))
-                cut = [w for w in words.get(s["clip"], []) if w["s"] < e - 0.05 < w["e"] - 0.1 or w["s"] < a < w["e"] - 0.1]
+                # слово длиннее 1,2 с — это растянутый whisper'ом крик или пауза, его не считаем
+                cut = [w for w in words.get(s["clip"], []) if w["e"] - w["s"] < 1.2 and
+                       (w["s"] < e - 0.05 < w["e"] - 0.1 or w["s"] < a < w["e"] - 0.1)]
                 if cut:
                     raise StageError(f"фраза {s['clip']} {a}–{e} режет слово «{cut[0]['w']}» "
                                      f"({cut[0]['s']}–{cut[0]['e']}). Задай text или сдвинь from/to.")
@@ -418,6 +424,7 @@ class Stage:
         x, b, hv = self.pos[r]
         coal = "c_" + r
         self.extra_roles[coal] = {"img": "coal"}
+        self.props.append(coal)          # кучка углей остаётся до смены места
         extra = dict(extra, touch=True, fadein={coal: 1.1}, fadeout={r: 1.1})
         # кучка углей — шириной с фигуру, на том же низу
         cb = vis_box((self.face[r][0], self.face[r][1], self.face[r][1]), x, b, hv, self.flip[r])
@@ -453,9 +460,8 @@ class Stage:
             b = dict(b)
             hide = b.pop("hide_after", [])
             if pending:
+                # puppet сначала прячет, потом ставит — так ушедший может тут же въехать снова
                 b["hide"] = b.get("hide", []) + pending
-                for r in pending:
-                    b["place"].pop(r, None); b["still"].pop(r, None)
             pending = hide
             for k, v in b.pop("place_img", {}).items():
                 b["place"][k] = v

@@ -43,9 +43,12 @@ with tempfile.TemporaryDirectory() as td:
 import mlx_whisper  # noqa: E402
 said = " ".join(" ".join(w["w"] for w in words.get(b["say"][1], []) if b["say"][2] - 0.06 <= w["s"] <= b["say"][3])
                for b in stage["beats"] if b.get("say") and not b.get("mute"))
-r = mlx_whisper.transcribe(video, path_or_hf_repo="mlx-community/whisper-large-v3-turbo", language="ru",
-                           word_timestamps=True, initial_prompt=said[:800])
-heard = [(w["word"].strip(), round(w["start"], 2), round(w["end"], 2)) for s in r["segments"] for w in s.get("words", [])]
+# слушаем дорожку голосов без музыки (её оставляет puppet), иначе whisper под музыку теряет слова
+voices = os.path.join(ROOT, "work", "tmp", stage["name"], "joined.mov")
+r = mlx_whisper.transcribe(voices if os.path.exists(voices) else video, path_or_hf_repo="mlx-community/whisper-large-v3-turbo", language="ru",
+                           word_timestamps=True, condition_on_previous_text=False)
+heard = [(w["word"].strip(), round(w["start"], 2), round(w["end"], 2)) for s in r["segments"] for w in s.get("words", [])
+         if w["end"] - w["start"] > 0.02 and len(w["word"]) < 25]   # нулевые и «лелелеле» — галлюцинации whisper
 open(os.path.join(rv, "heard.txt"), "w").write("\n".join(f"{s:6.2f}–{e:6.2f}  {w}" for w, s, e in heard) + "\n")
 
 
