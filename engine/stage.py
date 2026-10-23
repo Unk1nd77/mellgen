@@ -20,6 +20,7 @@
     - say: {who: B, clip: n026, text: "Ты на кого хлеб крошишь"}
       enter: {C: {to: front_left, from: left}}   # въехать (from: left|right|bottom|top)
     - hit: {who: B, target: A}        # удар v065: подход, удар со звуком, цель улетает с поворотом
+                                      # (away: up — по умолчанию, down — вниз, side — вбок)
     - leave: {A: right}               # уйти за край: left|right|bottom|top
     - move: {A: front_left}           # перейти на другое место
     - fall: A                         # провалиться вниз
@@ -418,7 +419,11 @@ class Stage:
         extra = dict(extra, touch=True, sfx=[["hit", fist]])
         self.emit(say=[who, cid, a, e], extra=extra, label=label + " (удар)")
         x, b, hv = self.drawn.get(tgt, self.pos[tgt])
-        away = [-500 if tleft else W + 500, -300, hv * 0.6]
+        # куда улетает: по умолчанию вверх-вбок от удара; away: down — вниз (падение), side — вбок по прямой
+        side = h.get("away", "up")
+        away = {"up": [-500 if tleft else W + 500, -300, hv * 0.6],
+                "down": [x + (-200 if tleft else 200), H + hv + 200, hv * 0.8],
+                "side": [-500 if tleft else W + 500, b, hv]}[side]
         self.face[who] = [cid, 1.5]
         self.emit(dur=1.15, moves={tgt: (away, 0, 1.0, -720 if tleft else 720, "lin")}, extra={"touch": True},
                   label=label + " (отлёт)")
