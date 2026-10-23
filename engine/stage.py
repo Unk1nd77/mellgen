@@ -63,7 +63,7 @@ def find_phrase(cid, text):
         if have[i:i + len(want)] == want:
             s, e = ws[i]["s"], ws[i + len(want) - 1]["e"]
             nxt = ws[i + len(want)]["s"] if i + len(want) < len(ws) else figs[cid]["dur"]
-            return s, min(e + 0.15, nxt - 0.02, figs[cid]["dur"])
+            return s, min(e + 0.15, nxt - 0.1, figs[cid]["dur"])
     raise StageError(f"в {cid} нет фразы «{text}». Там: {' '.join(w['w'] for w in ws)}")
 
 
@@ -212,6 +212,7 @@ class Stage:
         flying = {r for r, m in moves.items() if m[3] or m[4] == "lin"}
         end = resolve({r: (moves[r][0] if r in moves else p) for r, p in self.pos.items() if r not in flying},
                       shown, self.flip)
+        starts = {}
         for r in self.pos:
             fl = self.flip[r]
             cid = shown[r]
@@ -222,6 +223,15 @@ class Stage:
             else:
                 frm = end.get(r, self.pos[r])          # только что поставлен — сразу на разложенное место
             frm = fit(cid, frm, fl)
+            starts[r] = frm
+        # в начале доли у говорящего новый футаж другой ширины — места, разложенные под прошлый кадр,
+        # могут налезть; раскладываем начало заново (на склейке фигура и так меняется)
+        on = {r: p for r, p in starts.items() if onscreen(p) and r not in flying}
+        starts.update(resolve(on, shown, self.flip))
+        for r in self.pos:
+            fl = self.flip[r]
+            cid = shown[r]
+            frm = starts[r]
             place[r] = list(clip_coords(cid, *frm, fl))
             if r in moves:
                 to, a, bnd, rot, kind = moves[r]
