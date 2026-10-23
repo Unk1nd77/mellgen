@@ -430,11 +430,12 @@ class Stage:
         x, b, hv = self.drawn.get(tgt, self.pos[tgt])
         # куда улетает: по умолчанию вверх-вбок от удара; away: down — вниз (падение), side — вбок по прямой
         side = h.get("away", "up")
-        away = {"up": [-500 if tleft else W + 500, -300, hv * 0.6],
+        away = {"up": [-250 if tleft else W + 250, -250, hv * 0.6],
                 "down": [x + (-200 if tleft else 200), H + hv + 200, hv * 0.8],
                 "side": [-500 if tleft else W + 500, b, hv]}[side]
         self.face[who] = [cid, 1.5]
-        self.emit(dur=1.15, moves={tgt: (away, 0, 1.0, -720 if tleft else 720, "lin")}, extra={"touch": True},
+        # отлёт видно ~1,3 с (судьи: «вылет меньше 0,5 с — не видно»)
+        self.emit(dur=1.45, moves={tgt: (away, 0, 1.35, -720 if tleft else 720, "lin")}, extra={"touch": True},
                   label=label + " (отлёт)")
         self.beats[-1]["hide_after"] = [tgt]
         del self.pos[tgt]
