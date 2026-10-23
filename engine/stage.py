@@ -214,6 +214,8 @@ class Stage:
             else:
                 shown[r] = (self.face[r][0], self.face[r][1], self.face[r][1])
         flying = {r for r, m in moves.items() if m[3] or m[4] == "lin"}
+        if b.get("touch"):          # удар и угли: фигуры нарочно вплотную — не раздвигать
+            flying |= set(self.pos)
         end = resolve({r: (moves[r][0] if r in moves else p) for r, p in self.pos.items() if r not in flying},
                       shown, self.flip)
         starts = {}
@@ -241,7 +243,7 @@ class Stage:
                 to, a, bnd, rot, kind = moves[r]
                 to = end.get(r, to)
                 moves[r] = (to, a, bnd, rot, kind)
-            elif max(abs(u - v) for u, v in zip(frm, end[r])) > 4:
+            elif r in end and max(abs(u - v) for u, v in zip(frm, end[r])) > 4:
                 moves[r] = (end[r], 0, 0.4, 0, "smooth")   # подвинуться, чтобы всем хватило места
             if r in moves:
                 to, a, bnd, rot, kind = moves[r]
@@ -373,6 +375,10 @@ class Stage:
                 if cut:
                     raise StageError(f"фраза {s['clip']} {a}–{e} режет слово «{cut[0]['w']}» "
                                      f"({cut[0]['s']}–{cut[0]['e']}). Задай text или сдвинь from/to.")
+            fr = figs[s["clip"]].get("frames") or []
+            part = fr[int(a * 4):int(e * 4) + 1]
+            if part and sum(1 for x in part if not x) > len(part) / 2:
+                raise StageError(f"в {s['clip']} на {a}–{e} с фигуры почти нет в кадре — возьми другой кусок")
             say = [s["who"], s["clip"], round(a, 2), round(e, 2)]
             self.last_say = say
         for r, v in (beat.get("enter") or {}).items():
@@ -535,7 +541,7 @@ def main():
     # владелец: «Общага в 4 утра» с четырьмя образами у роли — «как-то спутано» (24.10)
     for r, ls in used.items():
         u = list(dict.fromkeys(ls))
-        if len(u) > 2:
+        if len(u) > 2 and not sc.get("many_looks"):
             sys.exit(f"ПОСТАНОВЩИК ОТКАЗАЛ: у роли {r} {len(u)} образа ({', '.join(u)}) — больше двух зритель путает. "
                      f"Оставь один-два образа: смени реплики на фразы этих образов.")
     pj = st.to_puppet()

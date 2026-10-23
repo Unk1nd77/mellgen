@@ -48,7 +48,8 @@ voices = os.path.join(ROOT, "work", "tmp", stage["name"], "joined.mov")
 r = mlx_whisper.transcribe(voices if os.path.exists(voices) else video, path_or_hf_repo="mlx-community/whisper-large-v3-turbo", language="ru",
                            word_timestamps=True, condition_on_previous_text=False)
 heard = [(w["word"].strip(), round(w["start"], 2), round(w["end"], 2)) for s in r["segments"] for w in s.get("words", [])
-         if w["end"] - w["start"] > 0.02 and len(w["word"]) < 25]   # нулевые и «лелелеле» — галлюцинации whisper
+         if 0.02 < w["end"] - w["start"] < 3 and len(w["word"]) < 25
+         and not re.search(r"(?i)субтитр|dimatorzok|редактор субтитров|продолжение следует", w["word"])]   # нулевые и «лелелеле» — галлюцинации whisper
 open(os.path.join(rv, "heard.txt"), "w").write("\n".join(f"{s:6.2f}–{e:6.2f}  {w}" for w, s, e in heard) + "\n")
 
 
