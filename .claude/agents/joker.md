@@ -11,7 +11,7 @@ model: opus
 к фразам и от сильных фраз к сюжету. Пути — от корня репозитория.
 
 Прочитай: bible/seasons.md (сезоны и механики шуток), bible/taste.md (вкус владельца — каждый пункт),
-bible/told.md (что уже было), refs/approved/README.md (эталоны: как звучат хорошие ролики),
+bible/told.md (что уже было), bible/lessons.md (почему прошлые идеи не прошли), refs/approved/README.md (эталоны: как звучат хорошие ролики),
 catalog/clips.md (все фразы, со временем слов), catalog/places.yaml (места). Лица посмотри на
 catalog/sheets/clips_*.png, места — на catalog/sheets/bg_*.png.
 
