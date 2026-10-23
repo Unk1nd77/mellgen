@@ -24,7 +24,10 @@ FONT = ImageFont.truetype("/System/Library/Fonts/Supplemental/Arial Bold.ttf", 2
 dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", video],
                            capture_output=True, text=True).stdout)
 
-# --- кадры ---
+# --- кадры --- (старые листы удаляем: от прошлого, более длинного рендера оставался лишний лист)
+for f in os.listdir(rv):
+    if f.startswith("sheet_"):
+        os.remove(os.path.join(rv, f))
 with tempfile.TemporaryDirectory() as td:
     subprocess.run(["ffmpeg", "-v", "error", "-i", video, "-vf", "fps=2,scale=240:-2", os.path.join(td, "%04d.png")],
                    check=True)
