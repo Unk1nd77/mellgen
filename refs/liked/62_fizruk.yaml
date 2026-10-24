@@ -1,0 +1,21 @@
+# Физрук и виды спорта (идея №7, прогон 2026-10-24-2), круг 2.
+# Ученик — mell_heavy_grey_print (v097) → mell_chain_black_tee_full (n084, вторая дерзость).
+# Физрук — mell_orange_tee (v069) → mell_black_seams (v055); удар v065.
+name: 62_fizruk
+header: "Когда физрук спросил, какие виды спорта ты знаешь"
+music: s052
+music_vol: 0.24
+cast:
+  U: {label: "Ученик", idle: [v097, 7.9]}
+  F: {label: "Физрук", idle: [v069, 5.5]}
+beats:
+  - scene: school
+    at: {U: [545, 1110, 340], F: [230, 900, 300]}
+    say: {who: U, clip: v097, text: "Футбол, хуйбол, литрбол, спермабол, волейбол, бурмалдабол, пиздабол"}
+  - say: {who: F, clip: v069, text: "Не смешно, а?"}
+  - idle: {U: [n084, 0.2]}
+    say: {who: U, clip: n084, text: "Пошёл нахуй! Ахахахаха"}
+  - hit: {who: F, target: U}
+  - move: {F: [360, 1180, 430]}
+    idle: {F: [v055, 0.3]}
+    say: {who: F, clip: v055, from: 0, to: 7.85}
