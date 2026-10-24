@@ -13,18 +13,18 @@ beats:
   - say: {who: K, clip: v108, text: "500 долларов, сука"}
   - say: {who: Z, clip: n007, text: "Идите нафиг, потом отдам"}
   - leave: {Z: left}
-  # продолжение по просьбе владельца (24.10): выпрыгнул — и начался «Сабвей Сёрф» в реальности Мелла
-  - scene: subway
+  # продолжение по просьбе владельца (24.10): выпрыгнул из электрички на пути — и начался «Сабвей Сёрф» в реальности
+  - scene: rails
     at: {}
-    enter: {Z: {to: center, from: top, time: 0.5}}
+    enter: {Z: {to: track1, from: top, time: 0.5}}
     say: {who: Z, clip: n084, text: "Пошёл нахуй! Ахахахаха"}
-  - prop: {img: train, from: [360, 600, 60], to: [360, 1950, 650], time: 0.9}
-    move: {Z: left}
-  - prop: {img: train, from: [330, 600, 60], to: [110, 1950, 650], time: 0.85}
-    move: {Z: right}
-  - enter: {K: {to: ahead, from: top, time: 0.5}}
+  - prop: {img: ed4m_a, from: [330, 745, 40], to: [470, 1900, 700], time: 0.9}
+    move: {Z: track2}
+  - prop: {img: ed4m_b, from: [340, 745, 40], to: [660, 1900, 700], time: 0.85}
+    move: {Z: track1}
+  - enter: {K: {to: ahead, from: left, time: 0.5}}
     say: {who: K, clip: v108, text: "Ты мне должен 500 долларов, сука"}
   - say: {who: Z, clip: v111, text: "Сколько нахуй?"}
-  - prop: {img: train, from: [390, 600, 60], to: [610, 1950, 650], time: 0.8, hit: Z, at: 0.6, away: left}
+  - prop: {img: ed4m_a, from: [330, 745, 40], to: [470, 1900, 700], time: 0.8, hit: Z, at: 0.6, away: right}
   - say: {who: K, clip: v098, text: "что ты думал в сказку попал? хуй тебе блять! ахахаха!"}
     move: {K: [360, 1280, 470]}     # победитель выходит крупно в центр

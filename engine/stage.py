@@ -360,6 +360,9 @@ class Stage:
             self.place = beat["scene"]
             if self.place not in places:
                 raise StageError(f"места «{self.place}» нет в catalog/places.yaml")
+            # puppet берёт .png раньше .jpg: два файла с одним именем подменяют фон (так купе получило рисунок поезда)
+            if all(os.path.exists(os.path.join(ROOT, "assets", "bg", self.place + e)) for e in (".png", ".jpg")):
+                raise StageError(f"у фона «{self.place}» два файла (.png и .jpg) — оставь один")
             extra["bg"] = self.place
             if not first:
                 extra["xfade"] = True
