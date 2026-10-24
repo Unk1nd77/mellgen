@@ -27,6 +27,7 @@
     - fly: A                          # улететь вверх с вращением
     - burn: A                         # сгореть: фигура тает, на её месте кучка углей
     - wait: 0.8                       # пауза: все стоят
+    (в доле со scene можно tone: night | dawn — ночной/утренний свет на фон и фигуры)
     - prop: {img: train, from: [360, 600, 60], to: [360, 1700, 1300], time: 0.8, hit: A, at: 0.65, away: left}
                                       # предмет едет (растёт — на зрителя); hit — кого сбивает; move в той же доле — увернуться;
                                       # carry: true — уносит с собой (волна смывает); scream: true — сбитый кричит;
@@ -185,6 +186,7 @@ class Stage:
         self.extra_roles = {}
         self.drawn = {}
         self.props = []     # картинки-предметы в кадре (угли)
+        self.tone = None    # свет сцены: night | dawn
         self.report = []
         self.t = 0.0
         self.last_say = None
@@ -377,6 +379,10 @@ class Stage:
             for r, v in beat.get("at", {}).items():
                 self.pos[r] = self.spot(v)
                 self.drawn.pop(r, None)
+        if "scene" in beat:
+            self.tone = beat.get("tone")              # свет держится до смены места
+        if self.tone:
+            extra["tone"] = self.tone
         if "time" in beat:
             extra["corner"] = beat["time"]
         if "header" in beat:

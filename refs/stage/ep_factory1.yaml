@@ -1,0 +1,54 @@
+# Пробный эпизод в стиле memstudio «Жизнь в армии — день 8/365»: целый день, 6 мест, сериал «день N/365».
+# Ч — один образ на весь ролик (mell_heavy_black), остальные — каждый в своём образе, массовка без подписей.
+name: ep_factory1
+header: "Смена на заводе — день 1/365:"
+music: s051
+music_vol: 0.22
+cast:
+  C: {label: "Ч", idle: [v035, 0.3]}
+  O: {label: "Охранность", idle: [v094, 0.3]}
+  M: {label: "Мастерность", idle: [n040, 0.3]}
+  D: {label: "Друн", idle: [n061, 0.3]}
+  B: {label: "Начальность", idle: [n092, 0.3]}
+  W1: {idle: [n022, 1.0]}
+  W2: {idle: [v052, 0.5]}
+beats:
+  - scene: room1
+    at: {C: bed}
+    tone: dawn
+    time: "05:30"
+    say: {who: C, clip: v035, text: "Я ненавижу эту жизнь... Я ненавижу всё вообще нахуй..."}
+  - scene: factory_gate
+    at: {O: gate}
+    time: "07:58"
+    enter: {C: {to: front_right, from: right}}
+    say: {who: C, clip: v057, text: "Я пьяный? Или что?"}
+  - say: {who: O, clip: v094, text: "ты не провоцируй на хуйню, реально."}
+  - leave: {C: left}
+  - scene: factory_shop
+    at: {M: front_right, W1: back_left, W2: back_right}
+    time: "08:00"
+    enter: {C: {to: front_left, from: left}}
+    say: {who: M, clip: n040, text: "Ну что, беды, you are ready"}
+  - say: {who: C, clip: v032, text: "Да пошло оно всё нахуй вообще тогда"}
+  - say: {who: M, clip: v003, text: "Пошла ебаная возня"}
+  - say: {who: C, clip: n095, text: "танцуем все у да у да"}
+  - scene: canteen
+    at: {D: table_left, C: front_right}
+    time: "13:00 · обед"
+    say: {who: D, clip: n069, text: "Я пиздец богатый нахуй"}
+  - say: {who: C, clip: v032, text: "Нахуй тогда вообще так жить блять"}
+  - scene: boss_office
+    at: {B: desk}
+    time: "Через месяц · зарплата"
+    enter: {C: {to: front_right, from: right}}
+    say: {who: C, clip: v045, text: "Чё кислый такой?"}
+  - say: {who: B, clip: n092, text: "Ты что, на этом зарабатывать хочешь? Да ну нахуй!"}
+  - say: {who: B, clip: v070, text: "Выгоните всех"}
+  - leave: {C: right}
+  - scene: room1
+    at: {C: bed}
+    tone: night
+    time: "23:40"
+    header: "День 1/365 пройден. Продолжение следует…"
+    say: {who: C, clip: v001, text: "Бурмалда или говналда? Блять, ну скорее говналда!"}

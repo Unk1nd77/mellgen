@@ -186,7 +186,14 @@ for bi, b in enumerate(sc["beats"]):
     args, fc = [], []
     bgfile = os.path.join(BG, bg_name + (".png" if os.path.exists(os.path.join(BG, bg_name + ".png")) else ".jpg"))
     args += ["-loop", "1", "-t", f"{dur:.3f}", "-i", bgfile]
-    fc.append(f"[0:v]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},setsar=1,fps={FPS},format=yuv420p[bg]")
+    # свет сцены: night — фон темнее и синее, фигуры подкрашены под него (как ночная казарма у memstudio)
+    TONES = {"night": ("eq=brightness=-0.22:saturation=0.65:gamma=0.85,colorbalance=bs=0.18:bm=0.12:rs=-0.05",
+                       "eq=brightness=-0.10:saturation=0.75,colorbalance=bs=0.14:bm=0.08"),
+             "dawn": ("eq=brightness=-0.10:saturation=0.85,colorbalance=rs=0.08:bs=0.06",
+                      "eq=brightness=-0.05,colorbalance=rs=0.05")}
+    tone_bg, tone_fig = TONES.get(b.get("tone"), ("", ""))
+    fc.append(f"[0:v]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},setsar=1,fps={FPS}"
+              f"{',' + tone_bg if tone_bg else ''},format=yuv420p[bg]")
     cur, idx = "bg", 1
     spk_idx = None
     for r in order:
@@ -244,6 +251,8 @@ for bi, b in enumerate(sc["beats"]):
             chain += f",format=rgba,fade=out:st=0:d={b['fadeout'][r]}:alpha=1"
         if r in b.get("gamma", {}):
             chain = f"eq=gamma={b['gamma'][r]}:brightness=0.04," + chain
+        if tone_fig:
+            chain = chain + f",format=yuva420p,{tone_fig}"
         fc.append(f"{vin}format=yuva420p,crop=iw-6:ih-6:3:3,{chain},fps={FPS}[c{idx}]")
         # центр фигуры: x, низ минус половина высоты
         fc.append(f"[{cur}][c{idx}]overlay=x='{X}-w/2':y='{YB}-{Hh}/2-h/2':eval=frame:eof_action=repeat:format=auto[o{idx}]")
