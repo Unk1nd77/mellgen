@@ -1,0 +1,24 @@
+name: s2_13_zatopil
+header: "Когда соседность сверху затопил и не открывает"
+music: s052
+music_vol: 0.24
+cast:
+  C: {label: "Ч", idle: [v032, 0.3]}
+  S: {label: "Соседность", idle: [v063, 0.3]}
+beats:
+  - scene: room1
+    at: {C: front_left}
+    say: {who: C, clip: v032, text: "Да пошло оно всё нахуй вообще тогда"}
+  - leave: {C: right}
+  # поднялся этажом выше — а там баня
+  - scene: sauna
+    at: {S: door}
+    time: "Этажом выше"
+    say: {who: S, clip: v063, text: "ухууа -ча -ча -ча"}
+  - enter: {C: {to: front_left, from: left}}
+    say: {who: C, clip: v057, text: "Я пьяный? Или что?"}
+  - say: {who: S, clip: v127, text: "Вот такой хамам, пьёт банан"}
+  - say: {who: C, clip: v032, text: "Нахуй тогда вообще так жить блять"}
+  # соседность продолжает париться, а Ч смывает его же потопом — волна справа налево
+  - prop: {img: wave, from: [1300, 1400, 1450], to: [-700, 1400, 1450], time: 1.6, kind: lin, hit: C, at: 0.55, carry: true, away: left, sfx: whoosh}
+  - say: {who: S, clip: v063, text: "ухууа -ча -ча -ча"}

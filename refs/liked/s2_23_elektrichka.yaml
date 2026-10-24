@@ -1,0 +1,22 @@
+name: s2_23_elektrichka
+header: "Когда ждёшь электричность, а она «без остановок»"
+music: s037
+music_vol: 0.24
+cast:
+  C: {label: "Ч", idle: [v035, 0.3]}
+  D: {label: "Друн", idle: [n023, 0.3]}
+beats:
+  - scene: rails
+    at: {C: [230, 1280, 460], D: [560, 830, 290]}
+    time: "+1 час"
+    say: {who: C, clip: v035, text: "Я ненавижу эту жизнь..."}
+  - say: {who: D, clip: n023, text: "Да, жёстко"}
+  - time: "+2 часа"
+    prop: {img: ed4m_b, from: [340, 745, 40], to: [660, 1900, 700], time: 0.85}
+  - say: {who: C, clip: n055, text: "Скажи, это сон, да?"}
+  - say: {who: D, clip: n025, text: "Пойду посру"}
+  - leave: {D: left}
+    move: {C: [400, 1280, 460]}
+  - prop: {img: ed4m_a, from: [330, 745, 40], to: [470, 1900, 700], time: 0.9}
+    time: "+1 минута"
+  - say: {who: C, clip: n055, text: "Пиздец просто."}

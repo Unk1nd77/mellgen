@@ -28,7 +28,7 @@ FONT = "Arial"
 
 sc = json.load(open(SCEN))
 items = json.load(open(os.path.join(MEMES, "memes.json")))["items"]
-from engine.figures import box as figbox
+from engine.figures import box as figbox, figs
 name = sc["name"]
 tmp = os.path.join(ROOT, "work", "tmp", name); os.makedirs(tmp, exist_ok=True)
 
@@ -255,9 +255,20 @@ for bi, b in enumerate(sc["beats"]):
             bx = figbox(fcid, t0, t0 + (dur if speaking else 0), r in b.get("flip", []))
             cx = (bx[0] + bx[2]) / 2 - 0.5
             asp = (iw_ - 6) / (ih_ - 6)
+            # подпись видна, только пока в футаже видна фигура (иначе «Ч» висит над пустым местом)
+            fr = figs.get(fcid, {}).get("frames") or []
+            gone = []
+            if speaking and fr:
+                k = 0
+                while k * 0.25 < dur:
+                    i = int((s + k * 0.25) * 4)
+                    if i >= len(fr) or not fr[i]:
+                        gone.append(f"between(t,{k * 0.25:.2f},{k * 0.25 + 0.25:.2f})")
+                    k += 1
+            en = f":enable='not({'+'.join(gone)})'" if gone else ""
             args += ["-loop", "1", "-t", f"{dur:.3f}", "-i", label_png(lab)]
             fc.append(f"[{cur}][{idx}:v]overlay=x='min({W - 300},max(0,{X}+{Hh}*{asp:.4f}*{cx:.4f}-150))':"
-                      f"y='max(0,{YB}-{Hh}*{1 - bx[1]:.4f}-50)':eval=frame[o{idx}]")
+                      f"y='max(0,{YB}-{Hh}*{1 - bx[1]:.4f}-50)':eval=frame{en}[o{idx}]")
             cur = f"o{idx}"; idx += 1
         state[r] = end
     if corner:

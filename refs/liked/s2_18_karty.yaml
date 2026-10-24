@@ -1,0 +1,24 @@
+name: s2_18_karty
+header: "Когда попутчикность в купе предложил «в картишки»"
+music: s052
+music_vol: 0.24
+cast:
+  P: {label: "Попутчикность", idle: [n040, 0.3]}
+  C: {label: "Ч", idle: [v062, 0.3]}
+beats:
+  - scene: train
+    at: {P: lower, C: front}
+    say: {who: P, clip: n040, text: "Ну что, беды, you are ready, you are ready"}
+  - say: {who: C, clip: v062, text: "Бля, давай!"}
+  - time: "+3 часа"
+    say: {who: P, clip: v015, text: "Так это вывод, ёпт твою мать"}
+  - say: {who: C, clip: v028, text: "У нас нет выбора Его просто блять нет"}
+  - leave: {C: right}
+  # проиграл билет — дальше пешком по шпалам
+  - scene: rails
+    at: {C: track1}
+    time: "Проиграл билет в карты"
+    say: {who: C, clip: v028, text: "Поймите нахуй Его нет"}
+  - prop: {img: ed4m_a, from: [330, 745, 40], to: [470, 1900, 700], time: 0.9, hit: C, at: 0.6, away: right}
+  - enter: {P: {to: platform, from: left}}
+    say: {who: P, clip: n040, text: "you are ready"}

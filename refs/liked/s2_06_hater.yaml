@@ -1,0 +1,19 @@
+name: s2_06_hater
+header: "Когда хейтерность из чата приехал к тебе на стрим"
+music: s012
+music_vol: 0.24
+cast:
+  S: {label: "Стримерность", idle: [v112, 0.3]}
+  H: {label: "Хейтерность", idle: [n082, 0.3]}
+beats:
+  - scene: stream
+    at: {S: chair}
+    say: {who: S, clip: v112, text: "Блядь! Это реальный рофл"}
+  - enter: {H: {to: front_right, from: right}}
+    say: {who: H, clip: n082, text: "Что ты лысый? Плаки -плаки или нормалдаки?"}
+  - say: {who: S, clip: v121, text: "Ты готов? Низки, третий со мной один на один и культурно решить вопрос."}
+  - say: {who: H, clip: n082, text: "Нахуй, бэм! Все!"}
+  - say: {who: S, clip: v121, text: "я уже красный, культурно не получится, нахуй"}
+  - hit: {who: S, target: H}
+  - idle: {S: [v112, 0.3]}
+    say: {who: S, clip: v112, text: "Блядь! Это реальный рофл"}

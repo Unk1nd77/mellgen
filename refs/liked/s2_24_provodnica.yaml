@@ -1,0 +1,21 @@
+name: s2_24_provodnica
+header: "Когда проводницность в 5 утра пришла за бельём"
+music: s052
+music_vol: 0.24
+cast:
+  C: {label: "Ч", idle: [n114, 0.3]}
+  P: {label: "Проводницность", idle: [v070, 0.3]}
+beats:
+  - scene: plac1
+    at: {C: berth}
+    enter: {P: {to: [540, 1280, 440], from: right}}
+    say: {who: P, clip: v070, text: "Выгоните всех Вообще всех, да, домой"}
+  - say: {who: C, clip: n114, text: "Я бухнул, потому что мне, блять, тяжело."}
+  - say: {who: P, clip: n003, text: "Я не знаю, где ты будешь жить, блядь"}
+  - hit: {who: P, target: C, away: side}
+  # высадили на первой же станции
+  - scene: station
+    at: {}
+    time: "Станция Неизвестность"
+    enter: {C: {to: [360, 1280, 460], from: top}}
+    say: {who: C, clip: n061, text: "Ну нормально, бля, не, ещё посидим, ещё посидим"}

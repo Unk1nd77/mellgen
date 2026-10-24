@@ -494,9 +494,13 @@ class Stage:
             at = float(pr.get("at", t * 0.8))
             x, b, hv = self.drawn.get(tgt, self.pos[tgt])
             side = -1 if pr.get("away", "left") == "left" else 1
-            moves[tgt] = ([x + side * 700, -250, hv * 0.6], at, at + 1.2, side * 720, "lin")
-            sfx.append(["hit", at])
-            dur = max(dur, at + 1.3)
+            if pr.get("carry"):        # смывает/уносит: едет вместе с предметом за край, чуть кувыркаясь
+                moves[tgt] = ([x + side * 900, b - 60, hv], at, t, side * 90, "lin")
+            else:
+                moves[tgt] = ([x + side * 700, -250, hv * 0.6], at, at + 1.2, side * 720, "lin")
+            if not pr.get("carry"):
+                sfx.append(["hit", at])
+                dur = max(dur, at + 1.3)
         extra["sfx"] = sfx
         self.emit(dur=dur, moves=moves, extra=extra, label=label)
         self.beats[-1]["hide_after"] = [name] + ([tgt] if tgt else [])

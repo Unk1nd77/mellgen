@@ -1,0 +1,24 @@
+name: s2_07_domoy
+header: "Когда старшинность объявил о дембеле"
+music: s051
+music_vol: 0.26
+cast:
+  S: {label: "Старшинность", idle: [v070, 0.3]}
+  C: {label: "Ч", idle: [n055, 0.3]}
+beats:
+  - scene: barracks
+    at: {C: bunk, S: front_right}
+    say: {who: S, clip: v070, text: "Выгоните всех Вообще всех, да, домой"}
+  - say: {who: C, clip: n055, text: "Скажи, это сон, да?"}
+  - say: {who: S, clip: n003, text: "Я не знаю, где ты будешь жить, блядь"}
+  - leave: {C: left}
+  # приехал домой — а дома нет
+  - scene: village
+    at: {}
+    time: "Дома"
+    enter: {C: {to: front_left, from: left}}
+    say: {who: C, clip: n055, text: "Пиздец просто."}
+  - scene: barracks
+    at: {C: bunk, S: front_right}
+    time: "+3 дня"
+    say: {who: C, clip: n061, text: "Ну нормально, бля, не, ещё посидим, ещё посидим"}

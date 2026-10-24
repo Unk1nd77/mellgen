@@ -1,0 +1,18 @@
+name: s2_02_pizza
+header: "Когда курьерность принёс пиццу без одного куска"
+music: s052
+music_vol: 0.24
+cast:
+  K: {label: "Курьерность", idle: [v078, 0.3]}
+  C: {label: "Ч", idle: [v043, 0.3]}
+beats:
+  - scene: stairs
+    at: {C: front}
+    enter: {K: {to: low, from: left}}
+    say: {who: K, clip: v078, text: "Ам -ам -ам -ам -ам"}
+  - say: {who: C, clip: v043, text: "Сыр, блядь, дай хотя бы хлеба"}
+  - say: {who: K, clip: v036, text: "Ой блять, пиздец нахуй"}
+  - say: {who: C, clip: n001, text: "Ты, блять, долбоёб нахуй!"}
+  - hit: {who: C, target: K}
+  - move: {C: [360, 1280, 520]}
+    say: {who: C, clip: n114, text: "Я бухнул, потому что мне, блять, тяжело."}
