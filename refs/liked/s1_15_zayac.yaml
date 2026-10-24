@@ -1,0 +1,30 @@
+name: s1_15_zayac
+header: "Когда контролёрность в электричке дошёл до зайчности"
+music: s037
+music_vol: 0.24
+cast:
+  K: {label: "Контролёрность", idle: [v108, 0.3]}
+  Z: {label: "Зайчность", idle: [v111, 0.3]}
+beats:
+  - scene: station
+    at: {K: [540, 860, 300], Z: [220, 1280, 440]}
+    say: {who: K, clip: v108, text: "Ты мне должен 500 долларов, сука"}
+  - say: {who: Z, clip: v111, text: "Сколько нахуй?"}
+  - say: {who: K, clip: v108, text: "500 долларов, сука"}
+  - say: {who: Z, clip: n007, text: "Идите нафиг, потом отдам"}
+  - leave: {Z: left}
+  # продолжение по просьбе владельца (24.10): выпрыгнул — и начался «Сабвей Сёрф» в реальности Мелла
+  - scene: subway
+    at: {}
+    enter: {Z: {to: center, from: top, time: 0.5}}
+    say: {who: Z, clip: n084, text: "Пошёл нахуй! Ахахахаха"}
+  - prop: {img: train, from: [360, 600, 60], to: [360, 1950, 650], time: 0.9}
+    move: {Z: left}
+  - prop: {img: train, from: [330, 600, 60], to: [110, 1950, 650], time: 0.85}
+    move: {Z: right}
+  - enter: {K: {to: ahead, from: top, time: 0.5}}
+    say: {who: K, clip: v108, text: "Ты мне должен 500 долларов, сука"}
+  - say: {who: Z, clip: v111, text: "Сколько нахуй?"}
+  - prop: {img: train, from: [390, 600, 60], to: [610, 1950, 650], time: 0.8, hit: Z, at: 0.6, away: left}
+  - say: {who: K, clip: v098, text: "что ты думал в сказку попал? хуй тебе блять! ахахаха!"}
+    move: {K: [360, 1280, 470]}     # победитель выходит крупно в центр

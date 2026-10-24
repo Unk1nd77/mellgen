@@ -1,0 +1,17 @@
+name: s1_12_mama_strim
+header: "Когда мамность зашла посреди стрима с миллионом на балансе"
+music: s012
+music_vol: 0.24
+cast:
+  S: {label: "Стримерность", idle: [n093, 0.3]}
+  M: {label: "Мамность", idle: [n104, 0.3]}
+beats:
+  - scene: gaming
+    at: {S: desk}
+    say: {who: S, clip: n093, text: "Миллион двести на балансе!"}
+  - enter: {M: {to: [540, 820, 300], from: right}}
+    say: {who: M, clip: n104, text: "иди блять яблоко с дерева сорви нахуй да поешь нахуй"}
+  - idle: {S: [n049, 0.3]}
+    say: {who: S, clip: n049, text: "Это 180 тысяч долларов?"}
+  - say: {who: M, clip: n104, text: "тебе вообще деньги кому они вообще нужны нахуй"}
+  - hit: {who: M, target: S}

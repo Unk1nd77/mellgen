@@ -1,0 +1,17 @@
+name: s1_09_remont
+header: "Когда соседность начал ремонт в субботу в 7 утра"
+music: s052
+music_vol: 0.24
+cast:
+  S: {label: "Ч", idle: [v057, 0.3]}
+  N: {label: "Соседность", idle: [v061, 0.3]}
+beats:
+  - scene: both
+    at: {S: bed}
+    wait: 0.5
+  - enter: {N: {to: door, from: right}}
+    say: {who: N, clip: v061, text: "Охх, пойдёт щас возня"}
+  - say: {who: S, clip: v057, text: "Я пьяный? Или что?"}
+  - say: {who: N, clip: v061, text: "щас пойдёт, возня, возня, возня, возня"}
+  - say: {who: S, clip: v032, text: "Да пошло оно всё нахуй вообще тогда Нахуй тогда вообще так жить блять"}
+  - hit: {who: S, target: N}

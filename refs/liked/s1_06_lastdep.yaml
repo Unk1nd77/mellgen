@@ -1,0 +1,19 @@
+name: s1_06_lastdep
+header: "Когда друн сказал «последний деп»"
+music: s099
+music_vol: 0.26
+cast:
+  A: {label: "Друн", idle: [n091, 0.3]}
+  B: {label: "Ч", idle: [n077, 0.3]}
+beats:
+  - scene: casino
+    at: {A: [200, 1280, 460], B: [560, 820, 260]}
+    say: {who: A, clip: n091, text: "Ладно, всё, последний дэп, блядь"}
+  - say: {who: B, clip: n077, text: "Пять лямов на синее!"}
+  - time: "−5 лямов"
+    idle: {A: [n038, 0.3]}
+    say: {who: A, clip: n038, text: "ебать мой хуй, ой блять это пиздец, пизда моим бабкам"}
+  - say: {who: B, clip: n077, text: "Он во всем виноват!"}
+  - leave: {A: left}
+    move: {B: [400, 1280, 450]}
+  - say: {who: B, clip: v060, text: "Бляяяяя Вот легче стало Нормально"}

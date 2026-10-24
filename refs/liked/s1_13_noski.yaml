@@ -1,0 +1,17 @@
+name: s1_13_noski
+header: "Когда соседность по плацкарту снял носки"
+music: s052
+music_vol: 0.24
+cast:
+  A: {label: "Верхнеполочность", idle: [v018, 0.3]}
+  B: {label: "Нижнеполочность", idle: [v063, 0.3]}
+beats:
+  - scene: plac2
+    at: {B: [200, 1010, 310], A: upper}
+    say: {who: B, clip: v063, text: "ухууа -ча -ча -ча"}
+  - say: {who: A, clip: v018, text: "Да, ой, ой, ой Омагад"}
+  - idle: {B: [n098, 0.3]}
+    say: {who: B, clip: n098, text: "Да я не шо, а ты шо?"}
+  - idle: {A: [n112, 0.2]}
+    say: {who: A, clip: n112, text: "Блять! Ебать мой хуй!"}
+  - fly: A

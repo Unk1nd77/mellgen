@@ -1,0 +1,19 @@
+name: s1_26_myt_banya
+header: "Когда в баню пришёл мытищность"
+music: s051
+music_vol: 0.26
+cast:
+  M: {label: "Мытищность", idle: [v058, 0.3]}
+  B: {label: "Банщиность", idle: [v014, 0.3]}
+beats:
+  - scene: sauna
+    at: {M: door, B: [200, 1280, 440]}
+    say: {who: M, clip: v058, text: "Внимание всем, я в уборную"}
+  - leave: {M: right}
+  - time: "+2 часа"
+    enter: {M: {to: door, from: right}}
+    say: {who: B, clip: v014, text: "Блять, да наконец -то, нахуй"}
+  - say: {who: M, clip: v058, text: "Внимание всем, я в уборную"}
+  - leave: {M: right}
+  - idle: {B: [n055, 0.3]}
+    say: {who: B, clip: n055, text: "Пиздец просто."}

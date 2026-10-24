@@ -27,6 +27,8 @@
     - fly: A                          # улететь вверх с вращением
     - burn: A                         # сгореть: фигура тает, на её месте кучка углей
     - wait: 0.8                       # пауза: все стоят
+    - prop: {img: train, from: [360, 600, 60], to: [360, 1700, 1300], time: 0.8, hit: A, at: 0.65, away: left}
+                                      # предмет едет (растёт — на зрителя); hit — кого сбивает; move в той же доле — увернуться
   Места — имя из places.yaml или [x, низ, высота] прямо в кадре 720x1280.
   В say вместо text можно from/to (секунды футажа). turn: {A: true} — отразить фигуру по горизонтали.
   idle: {A: v044} в доле — сменить, каким кадром роль стоит молча (тот же человек!). Немые футажи (гифки) в say
@@ -44,6 +46,24 @@ OUTRO = 1.6
 
 class StageError(Exception):
     pass
+
+
+# канон подписей (bible/canon.md): Я → Ч, Друг → Друн, остальным «-ность», имена из лора не трогаем
+LORE_NAMES = {"Ч", "Друн", "Фог", "Артур", "Герман", "Мойдодыр"}
+CANON_SWAP = {"я": "Ч", "друг": "Друн", "ты": "Ч"}
+
+
+def canon_hint(label):
+    w = label.split()[-1]
+    if w.lower() in CANON_SWAP:
+        return CANON_SWAP[w.lower()]
+    if w.endswith("ник"):
+        return w[:-2] + "ость"                  # начальник → начальность
+    return w.rstrip("аяоеьй") + "ность"
+
+
+def canon_ok(label):
+    return label in LORE_NAMES or label.endswith(("ость", "ность"))
 
 
 from engine.figures import box as figbox, figs  # noqa: E402
@@ -167,6 +187,9 @@ class Stage:
         self.t = 0.0
         self.last_say = None
         for r, c in self.cast.items():
+            lab = c.get("label")
+            if lab and not canon_ok(lab) and not sc.get("free_labels"):
+                raise StageError(f"подпись «{lab}» не по канону (bible/canon.md) — например, «{canon_hint(lab)}»")
             idle = c.get("idle")
             if not idle:
                 raise StageError(f"у роли {r} нет idle")
@@ -391,6 +414,8 @@ class Stage:
             moves[r] = (self.offscreen(r, side, self.pos[r]), 0, 0.6, 0, "accel")
         if "hit" in beat:
             return self.hit(beat["hit"], extra, label)
+        if "prop" in beat:
+            return self.prop(beat["prop"], extra, moves, label)
         for kind in ("fall", "fly", "burn"):
             if kind in beat:
                 return getattr(self, kind)(beat[kind], extra, moves, label)
@@ -446,6 +471,34 @@ class Stage:
                   label=label + " (отлёт)")
         self.beats[-1]["hide_after"] = [tgt]
         del self.pos[tgt]
+
+    def prop(self, pr, extra, moves, label):
+        """картинка-предмет (assets/bg/<img>.png) едет из from в to за time с (растёт — значит едет на зрителя);
+        hit: роль, которую он сбивает в момент at (роль улетает с вращением); move/enter/leave в той же доле —
+        увернуться. Пример поезда в «Сабвей Сёрфе»: from [360, 600, 60] → to [360, 1700, 1300]."""
+        img = pr["img"]
+        name = "p%d_%s" % (len(self.extra_roles), img)
+        self.extra_roles[name] = {"img": img}
+        t = float(pr.get("time", 0.8))
+        extra = dict(extra, touch=True, place_img={name: [float(v) for v in pr["from"]]},
+                     move_img={name: [*[float(v) for v in pr["to"]], 0, t, 0, pr.get("kind", "accel")]})
+        sfx = [[pr.get("sfx", "whoosh"), max(0.0, t - 0.45)]]
+        dur = t + 0.15
+        tgt = pr.get("hit")
+        if tgt:
+            if tgt not in self.pos:
+                raise StageError(f"prop: {tgt} нет в кадре")
+            at = float(pr.get("at", t * 0.8))
+            x, b, hv = self.drawn.get(tgt, self.pos[tgt])
+            side = -1 if pr.get("away", "left") == "left" else 1
+            moves[tgt] = ([x + side * 700, -250, hv * 0.6], at, at + 1.2, side * 720, "lin")
+            sfx.append(["hit", at])
+            dur = max(dur, at + 1.3)
+        extra["sfx"] = sfx
+        self.emit(dur=dur, moves=moves, extra=extra, label=label)
+        self.beats[-1]["hide_after"] = [name] + ([tgt] if tgt else [])
+        if tgt:
+            del self.pos[tgt]
 
     def fall(self, r, extra, moves, label):
         x, b, hv = self.pos[r]
@@ -506,6 +559,8 @@ class Stage:
             pending = hide
             for k, v in b.pop("place_img", {}).items():
                 b["place"][k] = v
+            for k, v in b.pop("move_img", {}).items():
+                b.setdefault("move", {})[k] = v
             out.append(b)
         roles = {r: {"label": c.get("label"), "face": self.face_initial[r]} for r, c in self.cast.items()}
         roles.update(self.extra_roles)
@@ -517,9 +572,9 @@ class Stage:
 def main():
     path = sys.argv[1]
     sc = yaml.safe_load(open(path))
-    st = Stage(sc)
-    st.face_initial = {r: list(v) for r, v in st.face.items()}
     try:
+        st = Stage(sc)
+        st.face_initial = {r: list(v) for r, v in st.face.items()}
         st.run()
     except StageError as e:
         sys.exit(f"ПОСТАНОВЩИК ОТКАЗАЛ: {e}")

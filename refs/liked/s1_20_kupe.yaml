@@ -1,0 +1,17 @@
+name: s1_20_kupe
+header: "Когда в купе подсел соседность-рассказчик"
+music: s052
+music_vol: 0.24
+cast:
+  N: {label: "Соседность", idle: [n079, 0.3]}
+  L: {label: "Ч", idle: [n025, 0.3]}
+beats:
+  - scene: train
+    at: {N: [250, 820, 300], L: [480, 1280, 440]}
+    say: {who: N, clip: n079, text: "400000 долларов после выигрыша в последнем..."}
+  - say: {who: L, clip: n025, text: "Да, жёстко"}
+  - say: {who: N, clip: v056, text: "Короче говоря... Короче говоря..."}
+  - say: {who: L, clip: n025, text: "Пойду посру"}
+  - idle: {L: [n019, 0.3]}
+    say: {who: L, clip: n019, text: "Всем пока"}
+  - leave: {L: right}

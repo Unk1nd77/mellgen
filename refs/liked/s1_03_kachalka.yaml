@@ -1,0 +1,16 @@
+name: s1_03_kachalka
+header: "Когда в качалке взял вес тренерности"
+music: s052
+music_vol: 0.24
+cast:
+  N: {label: "Новичность", idle: [v059, 0.3]}
+  T: {label: "Тренерность", idle: [v010, 0.3]}
+beats:
+  - scene: room2
+    at: {N: front_left, T: [520, 820, 300]}
+    say: {who: N, clip: v059, text: "а я неделю на бокс походил"}
+  - say: {who: T, clip: v010, text: "Да, блядь, да выбери 50, сука"}
+  - idle: {N: [n031, 0.2]}
+    say: {who: N, clip: n031, text: "Ой, бля"}
+  - fall: N
+  - say: {who: T, clip: v055, text: "Учись ты, еблан конченый"}
