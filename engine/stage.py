@@ -28,7 +28,9 @@
     - burn: A                         # сгореть: фигура тает, на её месте кучка углей
     - wait: 0.8                       # пауза: все стоят
     - prop: {img: train, from: [360, 600, 60], to: [360, 1700, 1300], time: 0.8, hit: A, at: 0.65, away: left}
-                                      # предмет едет (растёт — на зрителя); hit — кого сбивает; move в той же доле — увернуться
+                                      # предмет едет (растёт — на зрителя); hit — кого сбивает; move в той же доле — увернуться;
+                                      # carry: true — уносит с собой (волна смывает); scream: true — сбитый кричит;
+                                      # say в той же доле — предмет едет во время реплики
   Места — имя из places.yaml или [x, низ, высота] прямо в кадре 720x1280.
   В say вместо text можно from/to (секунды футажа). turn: {A: true} — отразить фигуру по горизонтали.
   idle: {A: v044} в доле — сменить, каким кадром роль стоит молча (тот же человек!). Немые футажи (гифки) в say
@@ -418,7 +420,7 @@ class Stage:
         if "hit" in beat:
             return self.hit(beat["hit"], extra, label)
         if "prop" in beat:
-            return self.prop(beat["prop"], extra, moves, label)
+            return self.prop(beat["prop"], extra, moves, label, say)
         for kind in ("fall", "fly", "burn"):
             if kind in beat:
                 return getattr(self, kind)(beat[kind], extra, moves, label)
@@ -475,7 +477,7 @@ class Stage:
         self.beats[-1]["hide_after"] = [tgt]
         del self.pos[tgt]
 
-    def prop(self, pr, extra, moves, label):
+    def prop(self, pr, extra, moves, label, say=None):
         """картинка-предмет (assets/bg/<img>.png) едет из from в to за time с (растёт — значит едет на зрителя);
         hit: роль, которую он сбивает в момент at (роль улетает с вращением); move/enter/leave в той же доле —
         увернуться. Пример поезда в «Сабвей Сёрфе»: from [360, 600, 60] → to [360, 1700, 1300]."""
@@ -501,8 +503,12 @@ class Stage:
             if not pr.get("carry"):
                 sfx.append(["hit", at])
                 dur = max(dur, at + 1.3)
+        if pr.get("scream"):       # сбитый кричит в момент удара (крик из каталога звуков)
+            sfx.append(["scream", float(pr.get("at", t * 0.8))])
         extra["sfx"] = sfx
-        self.emit(dur=dur, moves=moves, extra=extra, label=label)
+        if say:                    # предмет едет во время чьей-то реплики (например, волна, пока сосед танцует)
+            dur = max(dur, say[3] - max(0, say[2] - 0.05) + 0.12)
+        self.emit(dur=dur, say=say, moves=moves, extra=extra, label=label)
         self.beats[-1]["hide_after"] = [name] + ([tgt] if tgt else [])
         if tgt:
             del self.pos[tgt]
@@ -548,7 +554,8 @@ class Stage:
                 self.emit(say=[r, cid, e, end], dur=OUTRO, extra={"mute": True}, label="хвост")
                 return
             # дальше в футаже говорят (вышел бы немой рот) или футаж кончился — последний кадр медленно наезжает
-            x, b, hv = self.drawn.get(r, self.pos[r])
+            # наезд идёт к месту, которое роль должна занимать по сценарию (её могли ужать, пока рядом были другие)
+            x, b, hv = self.pos[r] if onscreen(self.pos[r]) else self.drawn.get(r, self.pos[r])
             self.report.append(f"  хвост: {cid} дальше говорит/кончается — в хвосте медленный наезд на последний кадр")
             self.emit(dur=OUTRO, moves={r: ([x, b, hv * 1.07], 0, OUTRO, 0, "smooth")}, label="хвост")
         else:
