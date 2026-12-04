@@ -6,3 +6,10 @@ __pycache__/
 *.pyc
 .DS_Store
 out/
+
+# секреты
+.env
+.env.*
+!.env.example
+*.pem
+*.key
